@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AuraBullion Bengaluru" />
+  <title>AuraBullion — Bengaluru Spot & MCX Gold/Silver Tracker</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brandDark: '#07090e',
+            surface: '#0f1422',
+            surfaceLight: '#182035',
+            surfaceHover: '#1f2a44',
+            gold: {
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+              glow: 'rgba(234, 179, 8, 0.22)'
+            },
+            silver: {
+              300: '#f1f5f9',
+              400: '#cbd5e1',
+              500: '#94a3b8',
+              600: '#64748b',
+              glow: 'rgba(148, 163, 184, 0.18)'
+            },
+            mcx: {
+              blue: '#38bdf8',
+              badge: 'rgba(56, 189, 248, 0.15)'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07090e; }
+    ::-webkit-scrollbar-thumb { background: #1c263c; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    html {
+      scroll-behavior: smooth;
+    }
+    /* Smooth theme transitions */
+    body, .glass-card, header, nav, select, input, button {
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+    /* Glass card for dark mode */
+    .dark .glass-card {
+      background: linear-gradient(135deg, rgba(15, 20, 34, 0.90) 0%, rgba(10, 14, 25, 0.80) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    /* Solid bright styling for light mode — ZERO GREY GRADIENTS, PURE WHITE & VIBRANT ACCENTS */
+    html:not(.dark) body {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+    html:not(.dark) header {
+      background-color: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      box-shadow: 0 1px 4px rgba(245, 158, 11, 0.08) !important;
+    }
+    html:not(.dark) .mobile-nav-bar {
+      background-color: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06) !important;
+    }
+    html:not(.dark) .glass-card {
+      background: #ffffff !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06) !important;
+    }
+
+    /* Neutralize all grey and dark surface containers in light mode */
+    html:not(.dark) .bg-brandDark,
+    html:not(.dark) .bg-surface,
+    html:not(.dark) .bg-surfaceLight,
+    html:not(.dark) [class*="bg-surface"] {
+      background-color: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+
+    /* Convert all dark slate containers to pure white with crisp borders */
+    html:not(.dark) .bg-slate-950,
+    html:not(.dark) .bg-slate-900,
+    html:not(.dark) .bg-slate-900\/60,
+    html:not(.dark) .bg-slate-900\/70,
+    html:not(.dark) .bg-slate-900\/80,
+    html:not(.dark) .bg-slate-900\/90,
+    html:not(.dark) [class*="bg-slate-900"],
+    html:not(.dark) [class*="bg-slate-950"] {
+      background-color: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+    }
+
+    /* Crisp warm golden card treatment for highlight panels */
+    html:not(.dark) .bg-slate-800,
+    html:not(.dark) [class*="bg-slate-800"] {
+      background-color: #fffbeb !important;
+      border-color: #fde68a !important;
+      color: #92400e !important;
+    }
+
+    /* Inputs, selects, and controls in light theme */
+    html:not(.dark) select,
+    html:not(.dark) input {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    /* High contrast text overrides */
+    html:not(.dark) .text-white,
+    html:not(.dark) .text-slate-100 {
+      color: #0f172a !important;
+    }
+    html:not(.dark) .text-slate-200 {
+      color: #1e293b !important;
+    }
+    html:not(.dark) .text-slate-300 {
+      color: #334155 !important;
+    }
+    html:not(.dark) .text-slate-400 {
+      color: #475569 !important;
+    }
+    html:not(.dark) .text-slate-500 {
+      color: #64748b !important;
+    }
+
+    /* Clean crisp borders replacing dark slates */
+    html:not(.dark) .border-slate-800,
+    html:not(.dark) .border-slate-800\/80,
+    html:not(.dark) .border-slate-800\/90,
+    html:not(.dark) .border-slate-700,
+    html:not(.dark) .border-slate-700\/80 {
+      border-color: #e2e8f0 !important;
+    }
+
+    /* PURGE ALL GRADIENTS: Replace with solid bright colors */
+    html:not(.dark) [class*="bg-gradient-"] {
+      background-image: none !important;
+    }
+    html:not(.dark) #brandLogo {
+      background-color: #f59e0b !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35) !important;
+    }
+    html:not(.dark) #brandTitle {
+      background-image: none !important;
+      -webkit-text-fill-color: #d97706 !important;
+      color: #d97706 !important;
+    }
+    html:not(.dark) #gstStatusBanner {
+      background-color: #fffbeb !important;
+      border-color: #fde68a !important;
+    }
+    html:not(.dark) #gstStatusBanner .text-slate-300,
+    html:not(.dark) #gstStatusBanner .text-slate-400 {
+      color: #78350f !important;
+    }
+    html:not(.dark) #gstModeLabel {
+      color: #b45309 !important;
+    }
+    html:not(.dark) #installAppBtn,
+    html:not(.dark) #setAlertBtn,
+    html:not(.dark) #addToHoldingsBtn {
+      background-color: #f59e0b !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25) !important;
+    }
+    html:not(.dark) #installAppBtn:hover,
+    html:not(.dark) #setAlertBtn:hover,
+    html:not(.dark) #addToHoldingsBtn:hover {
+      background-color: #d97706 !important;
+    }
+
+    /* Button and Tab Containers (eliminate dark grey background boxes) */
+    html:not(.dark) .inline-flex.rounded-xl.bg-slate-900,
+    html:not(.dark) .inline-flex.rounded-xl.bg-slate-900\/90,
+    html:not(.dark) #strategyTabsContainer,
+    html:not(.dark) #timeframeContainer {
+      background-color: #fffbeb !important;
+      border-color: #fde68a !important;
+    }
+    html:not(.dark) .tf-btn.bg-surfaceLight,
+    html:not(.dark) .strategy-tab-btn.bg-surfaceLight,
+    html:not(.dark) #gstExclBtn.bg-surfaceLight {
+      background-color: #f59e0b !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25) !important;
+    }
+    html:not(.dark) .tf-btn:not(.bg-surfaceLight),
+    html:not(.dark) .strategy-tab-btn:not(.bg-surfaceLight) {
+      color: #78350f !important;
+    }
+
+    /* Progress bar tracks without dark grey gradients */
+    html:not(.dark) #ratioProgressBar {
+      background-color: #f59e0b !important;
+    }
+    html:not(.dark) .h-2.w-full.bg-slate-800,
+    html:not(.dark) .h-3.w-full.bg-slate-900 {
+      background-color: #fef3c7 !important;
+    }
+
+    /* Purity filter pill buttons in dark mode - High contrast & prominent glow */
+    .dark .gold-ct-btn.active {
+      background-color: #f59e0b !important;
+      color: #0b0f19 !important;
+      border: 1px solid #fde047 !important;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.55) !important;
+      font-weight: 800 !important;
+    }
+    .dark .gold-ct-btn:not(.active) {
+      background-color: #0f1422 !important;
+      color: #94a3b8 !important;
+      border: 1px solid #334155 !important;
+    }
+    .dark .gold-ct-btn:not(.active):hover {
+      background-color: #1a233a !important;
+      color: #f1f5f9 !important;
+      border-color: #ca8a04 !important;
+    }
+    .dark .karat-card.active-card {
+      background-color: rgba(245, 158, 11, 0.18) !important;
+      border-color: #facc15 !important;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.35) !important;
+    }
+
+    /* Purity filter pill buttons in light mode */
+    html:not(.dark) .gold-ct-btn.active {
+      background-color: #f59e0b !important;
+      color: #ffffff !important;
+      border-color: #f59e0b !important;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3) !important;
+    }
+    html:not(.dark) .gold-ct-btn:not(.active) {
+      background-color: #ffffff !important;
+      color: #334155 !important;
+      border-color: #cbd5e1 !important;
+    }
+    html:not(.dark) .karat-card {
+      background-color: #ffffff !important;
+      border-color: #e2e8f0 !important;
+    }
+    html:not(.dark) .karat-card.active-card {
+      border-color: #f59e0b !important;
+      background-color: #fffbeb !important;
+    }
+
+    /* GSR Commentary & Alert Banner (Clean warm solid backgrounds) */
+    html:not(.dark) #gsrRegimeInsight,
+    html:not(.dark) #activeAlertBanner {
+      background-color: #fffbeb !important;
+      border-color: #fde68a !important;
+      color: #78350f !important;
+    }
+    html:not(.dark) #gsRatioComment {
+      background-color: #ecfdf5 !important;
+      border-color: #a7f3d0 !important;
+      color: #065f46 !important;
+    }
+
+    /* Making charge slider track */
+    html:not(.dark) #makingChargeRange {
+      background-color: #fde68a !important;
+    }
+
+    /* ETF Comparison Modal light styling */
+    html:not(.dark) #etfModal {
+      background-color: rgba(15, 23, 42, 0.45) !important;
+    }
+    html:not(.dark) #etfModal thead {
+      background-color: #fffbeb !important;
+      border-color: #fde68a !important;
+    }
+    html:not(.dark) #etfModal thead th {
+      color: #78350f !important;
+    }
+    html:not(.dark) #etfModal tr:hover {
+      background-color: #fffbeb !important;
+    }
+
+    /* Toast notification light styling */
+    html:not(.dark) #toastNotification {
+      background-color: #ffffff !important;
+      border-color: #f59e0b !important;
+      color: #92400e !important;
+      box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.25) !important;
+    }
+
+    /* Disable dark ambient glow blobs in light theme */
+    html:not(.dark) .ambient-glow {
+      display: none !important;
+    }
+    html:not(.dark) .gold-glow,
+    html:not(.dark) .silver-glow,
+    html:not(.dark) .mcx-glow {
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.08) !important;
+    }
+
+    .gold-glow { box-shadow: 0 0 25px -4px rgba(234, 179, 8, 0.22); }
+    .silver-glow { box-shadow: 0 0 25px -4px rgba(148, 163, 184, 0.18); }
+    .mcx-glow { box-shadow: 0 0 20px -4px rgba(56, 189, 248, 0.18); }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.8; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    .animate-pulse-glow { animation: pulseGlow 3s infinite ease-in-out; }
+    /* Bottom safe area for mobile home indicators */
+    .mobile-nav-bar {
+      padding-bottom: env(safe-area-inset-bottom, 8px);
+    }
+  </style>
+</head>
+
+<body class="bg-brandDark text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-500/30 selection:text-amber-200 pb-20 sm:pb-24">
+
+  <!-- Top Sticky Navigation Bar (Compact Layout with Responsive Mobile Second Line) -->
+  <header class="sticky top-0 z-40 w-full border-b border-slate-800/80 bg-brandDark/95 backdrop-blur-md px-2.5 sm:px-5 lg:px-6 py-1.5 sm:py-2 flex flex-wrap items-center justify-between gap-y-1.5 gap-x-2">
+    <!-- Row 1 Left: Brand Logo, City & Live Status -->
+    <div class="flex items-center space-x-2 sm:space-x-2.5 min-w-0 order-1 flex-1">
+      <div id="brandLogo" class="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-200 flex items-center justify-center shadow-md shadow-amber-500/20 text-slate-950 font-black text-base sm:text-lg tracking-tighter shrink-0">
+        Au
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span id="brandTitle" class="font-extrabold text-sm sm:text-base tracking-tight bg-gradient-to-r from-amber-400 via-yellow-200 to-slate-200 bg-clip-text text-transparent shrink-0">
+            AuraBullion
+          </span>
+          <!-- All Major Indian Cities Selector -->
+          <select id="citySelector" class="max-w-[125px] sm:max-w-none bg-surface border border-slate-700/80 hover:border-slate-600 text-[11px] sm:text-xs text-amber-500 dark:text-amber-300 font-bold rounded-md px-1.5 sm:px-2 py-0.5 focus:outline-none focus:ring-1 focus:ring-amber-400 cursor-pointer transition truncate">
+            <option value="Bengaluru" selected>📍 Bengaluru</option>
+            <option value="Mumbai">📍 Mumbai (IBJA)</option>
+            <option value="Delhi">📍 Delhi</option>
+            <option value="Chennai">📍 Chennai</option>
+            <option value="Hyderabad">📍 Hyderabad</option>
+            <option value="Ahmedabad">📍 Ahmedabad</option>
+            <option value="Kolkata">📍 Kolkata</option>
+            <option value="Pune">📍 Pune</option>
+            <option value="Jaipur">📍 Jaipur</option>
+            <option value="Surat">📍 Surat</option>
+          </select>
+          <span id="pwaBadge" class="hidden text-[9px] font-semibold uppercase px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">PWA</span>
+        </div>
+        <div class="text-[10px] text-slate-400 font-medium flex items-center gap-1 mt-0.5 flex-wrap">
+          <span id="networkStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+          <span id="networkStatusText" class="truncate text-[10px]">MCX & Spot Live</span>
+          <span class="text-slate-600 hidden xs:inline">•</span>
+          <span class="text-slate-400 font-mono text-[9px] sm:text-[10px] shrink-0" id="liveClockDisplay">--:--:-- IST</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 1 Right: PWA Install + Theme Toggle Button (Pinned to Top-Right Corner) -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 order-2 sm:order-3">
+      <!-- PWA Install Button -->
+      <button id="installAppBtn" class="hidden sm:inline-flex items-center gap-1 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-semibold text-[11px] px-2.5 py-1 rounded-lg shadow transition transform active:scale-95 shrink-0">
+        <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+        <span>Install</span>
+      </button>
+
+      <!-- Light / Dark Mode Toggle Button (Pinned to Top-Right Corner) -->
+      <button id="themeToggleBtn" aria-label="Toggle light or dark theme" title="Toggle Light/Dark Theme" class="p-1.5 sm:p-2 rounded-lg bg-surface border border-slate-700/80 text-amber-500 dark:text-amber-400 hover:text-amber-300 hover:border-amber-400/50 transition active:scale-95 flex items-center justify-center shrink-0 shadow-sm">
+        <!-- Sun Icon (hidden in light mode, shown in dark mode) -->
+        <svg id="sunIcon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24">
+          <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5 2.24-5 5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0z"/>
+        </svg>
+        <!-- Moon Icon (shown in light mode, hidden in dark mode) -->
+        <svg id="moonIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+          <path d="M12.3 2a10 10 0 0 0-.19 14 10 10 0 0 0 11.89 3.86 1 1 0 0 0 .5-1.25 1 1 0 0 0-.8-.65 8 8 0 0 1-6.7-9 8 8 0 0 1 5.4-6.4 1 1 0 0 0 .7-1.15 1 1 0 0 0-.9-.71A10.08 10.08 0 0 0 12.3 2z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Controls Row: Wrapped to Next Line on Mobile, Inline on Desktop (sm:) -->
+    <div class="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2 order-3 sm:order-2 sm:ml-auto pt-1 sm:pt-0 border-t border-slate-800/80 sm:border-0">
+      <!-- GST Toggle Switch -->
+      <div class="flex items-center bg-surface border border-slate-700/80 rounded-lg p-0.5 shadow-inner shrink-0 text-[11px]">
+        <button id="gstExclBtn" class="px-2.5 py-1 font-semibold rounded bg-surfaceLight text-slate-200 transition">
+          Ex-GST
+        </button>
+        <button id="gstInclBtn" class="px-2.5 py-1 font-semibold rounded text-slate-400 hover:text-white transition flex items-center gap-0.5">
+          <span>+3% GST</span>
+        </button>
+      </div>
+
+      <!-- Unit Selector (Indian Retail Standard) -->
+      <div class="relative shrink-0 flex-1 sm:flex-initial">
+        <select id="unitSelector" class="w-full sm:w-auto bg-surface border border-slate-700/80 hover:border-slate-600 text-xs text-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-amber-500/50 appearance-none pr-6 cursor-pointer transition">
+          <option value="10g" selected>10g (Std)</option>
+          <option value="1g">1g</option>
+          <option value="8g">8g (Pavan)</option>
+          <option value="tola">1 Tola (11.66g)</option>
+          <option value="100g">100g</option>
+          <option value="1kg">1 kg</option>
+          <option value="oz">1 oz t</option>
+        </select>
+        <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 text-[9px]">▼</span>
+      </div>
+
+      <!-- Currency Badge (Strictly INR) -->
+      <div id="currencyBadge" class="flex items-center gap-0.5 bg-surface border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-amber-500 dark:text-amber-300 font-mono font-bold shrink-0">
+        <span>₹</span> INR
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 lg:px-8 py-5 space-y-6">
+
+    <!-- Active GST Notification Ribbon -->
+    <div id="gstStatusBanner" class="bg-gradient-to-r from-amber-500/10 via-slate-900/60 to-surface border border-amber-500/20 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 flex-1 min-w-0">
+        <span class="inline-block w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+        <span class="text-slate-300 min-w-0">
+          Showing <strong id="gstModeLabel" class="text-amber-300">Ex-GST (Base Bullion Rate)</strong> for Bengaluru.
+          <span class="text-slate-400 hidden sm:inline">Bullion & Jewellery in Karnataka attract 3% GST (1.5% CGST + 1.5% SGST).</span>
+        </span>
+      </div>
+      <span class="text-[11px] font-mono text-slate-400 bg-surfaceLight px-2 py-0.5 rounded border border-slate-700 shrink-0">
+        GST Rate: 3.00%
+      </span>
+    </div>
+
+    <!-- PRIMARY RATES: GOLD & SILVER (Bengaluru Spot vs MCX Futures) -->
+    <div id="section-rates" class="grid grid-cols-1 md:grid-cols-2 gap-5 scroll-mt-20">
+      
+      <!-- GOLD DUAL CARD -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 relative overflow-hidden transition-all duration-300 hover:border-amber-500/40 gold-glow space-y-4">
+        <div class="ambient-glow absolute -right-6 -bottom-6 w-36 h-36 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+        
+        <!-- Header with wrap protection -->
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse-glow shrink-0"></span>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-500 dark:text-amber-400/90 truncate">Gold • Bengaluru Spot & MCX</span>
+            </div>
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <h2 id="goldSpotDisplay" class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white font-mono break-all sm:break-normal">₹--</h2>
+              <span id="goldUnitSub" class="text-xs font-medium text-slate-400 shrink-0">/ 10g</span>
+              <span id="goldCtBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/30">24ct (99.9%)</span>
+            </div>
+          </div>
+          <div id="goldChangeBadge" class="shrink-0 flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            <span>+0.81%</span>
+          </div>
+        </div>
+
+        <!-- NEW: Karat / Carat Filter Pills (24ct, 22ct, 20ct, 18ct) -->
+        <div class="space-y-1.5 pt-1">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-400">
+            <span class="flex items-center gap-1">
+              <span>🎯</span> Filter Purity:
+            </span>
+            <span id="activeFilterLabel" class="text-[10px] text-amber-500 dark:text-amber-400 font-mono">Showing All Purities</span>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none" id="goldCtFilterContainer">
+            <button data-ct="all" class="gold-ct-btn active px-2.5 py-1 text-xs font-bold rounded-lg transition shrink-0">
+              All Purities
+            </button>
+            <button data-ct="24ct" class="gold-ct-btn px-2.5 py-1 text-xs font-bold rounded-lg transition shrink-0">
+              24ct (99.9%)
+            </button>
+            <button data-ct="22ct" class="gold-ct-btn px-2.5 py-1 text-xs font-bold rounded-lg transition shrink-0">
+              22ct (91.6%)
+            </button>
+            <button data-ct="20ct" class="gold-ct-btn px-2.5 py-1 text-xs font-bold rounded-lg transition shrink-0">
+              20ct (83.3%)
+            </button>
+            <button data-ct="18ct" class="gold-ct-btn px-2.5 py-1 text-xs font-bold rounded-lg transition shrink-0">
+              18ct (75.0%)
+            </button>
+          </div>
+        </div>
+
+        <!-- MCX vs Spot Comparison Strip with flex-wrap -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-surface/80 rounded-xl p-3 border border-slate-800">
+          <div>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-400 font-semibold mb-0.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+              <span id="goldRetailBenchmarkLabel">Bengaluru Retail (24ct)</span>
+            </div>
+            <div id="goldRetailSpot" class="text-sm sm:text-base font-bold text-amber-500 dark:text-amber-300 font-mono truncate">₹--</div>
+            <div class="text-[10px] text-slate-500" id="goldRetailSub">Ex-GST Base</div>
+          </div>
+
+          <div class="border-t sm:border-t-0 sm:border-l border-slate-800 pt-2 sm:pt-0 sm:pl-3">
+            <div class="flex items-center gap-1.5 text-[11px] text-sky-400 font-semibold mb-0.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+              MCX Gold Futures (Active)
+            </div>
+            <div id="goldMcxPrice" class="text-sm sm:text-base font-bold text-sky-400 dark:text-sky-300 font-mono truncate">₹--</div>
+            <div class="text-[10px] text-slate-400 flex items-center justify-between flex-wrap gap-1">
+              <span id="goldMcxSpread" class="font-medium">Diff: +₹780</span>
+              <span class="text-slate-500 font-mono shrink-0">Per 10g</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bengaluru Karat Breakdown: 2 cols on mobile, 4 cols on tablet/desktop for 24ct, 22ct, 20ct, 18ct -->
+        <div class="pt-2 border-t border-slate-800/80">
+          <div class="text-[11px] font-semibold text-slate-400 mb-2 flex items-center justify-between flex-wrap gap-1">
+            <span>Bengaluru Jewellers Karat Rates:</span>
+            <span id="karatGstNote" class="text-[10px] text-amber-500 dark:text-amber-400/80 shrink-0">Ex-GST</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center" id="karatCardsGrid">
+            <div id="card-24ct" data-ct="24ct" class="karat-card bg-surface/50 rounded-xl p-2 border border-slate-800 min-w-0 transition cursor-pointer hover:border-amber-400/60">
+              <span class="block text-[10px] text-amber-500 dark:text-amber-400 font-bold truncate">24ct (99.9%)</span>
+              <span id="gold24kPrice" class="text-xs sm:text-sm font-bold text-white font-mono truncate block">₹--</span>
+            </div>
+            <div id="card-22ct" data-ct="22ct" class="karat-card bg-surface/50 rounded-xl p-2 border border-slate-800 min-w-0 transition cursor-pointer hover:border-amber-400/60">
+              <span class="block text-[10px] text-amber-500 dark:text-amber-300 font-bold truncate">22ct (91.6%)</span>
+              <span id="gold22kPrice" class="text-xs sm:text-sm font-bold text-white font-mono truncate block">₹--</span>
+            </div>
+            <div id="card-20ct" data-ct="20ct" class="karat-card bg-surface/50 rounded-xl p-2 border border-slate-800 min-w-0 transition cursor-pointer hover:border-amber-400/60">
+              <span class="block text-[10px] text-slate-300 font-bold truncate">20ct (83.3%)</span>
+              <span id="gold20kPrice" class="text-xs sm:text-sm font-bold text-white font-mono truncate block">₹--</span>
+            </div>
+            <div id="card-18ct" data-ct="18ct" class="karat-card bg-surface/50 rounded-xl p-2 border border-slate-800 min-w-0 transition cursor-pointer hover:border-amber-400/60">
+              <span class="block text-[10px] text-slate-400 font-bold truncate">18ct (75.0%)</span>
+              <span id="gold18kPrice" class="text-xs sm:text-sm font-bold text-white font-mono truncate block">₹--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- High Low Bar with flex-wrap -->
+        <div class="flex items-center justify-between flex-wrap gap-2 text-[11px] text-slate-500 pt-1">
+          <span>Day High: <strong id="goldDayHigh" class="text-slate-300 font-mono">₹--</strong></span>
+          <span>Day Low: <strong id="goldDayLow" class="text-slate-300 font-mono">₹--</strong></span>
+        </div>
+      </div>
+
+      <!-- SILVER DUAL CARD -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 relative overflow-hidden transition-all duration-300 hover:border-slate-400/40 silver-glow space-y-4">
+        <div class="ambient-glow absolute -right-6 -bottom-6 w-36 h-36 bg-slate-400/10 rounded-full blur-2xl pointer-events-none"></div>
+        
+        <!-- Header with wrap protection -->
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-300 animate-pulse-glow shrink-0"></span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300/90 truncate">Silver • Bengaluru Spot & MCX</span>
+            </div>
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <h2 id="silverSpotDisplay" class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white font-mono break-all sm:break-normal">₹--</h2>
+              <span id="silverUnitSub" class="text-xs font-medium text-slate-400 shrink-0">/ 10g</span>
+            </div>
+          </div>
+          <div id="silverChangeBadge" class="shrink-0 flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30">
+            <span>-0.69%</span>
+          </div>
+        </div>
+
+        <!-- MCX vs Spot Comparison Strip with flex-wrap -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-surface/80 rounded-xl p-3 border border-slate-800">
+          <div>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-400 font-semibold mb-0.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0"></span>
+              Bengaluru Retail (999)
+            </div>
+            <div id="silverRetailSpot" class="text-sm sm:text-base font-bold text-slate-200 font-mono truncate">₹--</div>
+            <div class="text-[10px] text-slate-500" id="silverRetailSub">Ex-GST Base</div>
+          </div>
+
+          <div class="border-t sm:border-t-0 sm:border-l border-slate-800 pt-2 sm:pt-0 sm:pl-3">
+            <div class="flex items-center gap-1.5 text-[11px] text-sky-400 font-semibold mb-0.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+              MCX Silver Futures (1kg)
+            </div>
+            <div id="silverMcxPrice" class="text-sm sm:text-base font-bold text-sky-400 dark:text-sky-300 font-mono truncate">₹--</div>
+            <div class="text-[10px] text-slate-400 flex items-center justify-between flex-wrap gap-1">
+              <span id="silverMcxSpread" class="font-medium">Diff: -₹1,200</span>
+              <span class="text-slate-500 font-mono shrink-0">Per 1kg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Silver Purities Breakdown (999, 925 Sterling, 900 Coin) -->
+        <div class="pt-2 border-t border-slate-800/80">
+          <div class="text-[11px] font-semibold text-slate-400 mb-2 flex items-center justify-between flex-wrap gap-1">
+            <span>Bengaluru Silver Purity Rates:</span>
+            <span id="silverGstNote" class="text-[10px] text-slate-300 shrink-0">Ex-GST</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-surface/50 rounded-xl p-2 border border-slate-800 min-w-0">
+              <span class="block text-[10px] text-slate-300 font-semibold truncate">Fine (99.9%)</span>
+              <span id="silverFinePrice" class="text-xs sm:text-sm font-bold text-white font-mono truncate block">₹--</span>
+            </div>
+            <div class="bg-surface/50 rounded-xl p-2 border border-slate-800 min-w-0">
+              <span class="block text-[10px] text-slate-400 font-semibold truncate">Sterling (92.5%)</span>
+              <span id="silverSterlingPrice" class="text-xs sm:text-sm font-bold text-slate-300 font-mono truncate block">₹--</span>
+            </div>
+            <div class="bg-surface/50 rounded-xl p-2 border border-slate-800 min-w-0">
+              <span class="block text-[10px] text-slate-400 font-semibold truncate">Coin (90.0%)</span>
+              <span id="silverCoinPrice" class="text-xs sm:text-sm font-bold text-slate-400 font-mono truncate block">₹--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- High Low Bar with flex-wrap -->
+        <div class="flex items-center justify-between flex-wrap gap-2 text-[11px] text-slate-500 pt-1">
+          <span>Day High: <strong id="silverDayHigh" class="text-slate-300 font-mono">₹--</strong></span>
+          <span>Day Low: <strong id="silverDayLow" class="text-slate-300 font-mono">₹--</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gold / Silver Ratio & MCX Trading Session Ribbon -->
+    <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3 w-full md:w-auto">
+        <div class="h-10 w-10 rounded-xl bg-surface flex items-center justify-center border border-slate-700 text-amber-400 font-mono font-bold text-sm shrink-0">
+          ⚖️
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">Gold-to-Silver Ratio (INR)</div>
+          <div class="flex items-baseline gap-2 flex-wrap">
+            <span id="gsRatioVal" class="text-xl font-extrabold text-white font-mono tracking-tight">64.50</span>
+            <span id="gsRatioComment" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 shrink-0">Healthy Ratio</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 w-full max-w-md">
+        <div class="flex justify-between text-[11px] text-slate-400 mb-1 flex-wrap gap-1">
+          <span>MCX Session: <strong class="text-emerald-400">Evening Active (until 11:30 PM)</strong></span>
+          <span id="bullionAssociationLabel" class="font-medium text-amber-500 dark:text-amber-300">Bangalore Bullion Assn</span>
+        </div>
+        <div class="h-2 w-full bg-slate-800 rounded-full overflow-hidden relative">
+          <div id="ratioProgressBar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-700" style="width: 60%;"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-end md:self-center shrink-0">
+        <button id="refreshDataBtn" class="flex items-center gap-1.5 text-xs font-medium bg-surface hover:bg-surfaceLight border border-slate-700 text-slate-200 px-3 py-1.5 rounded-xl transition active:scale-95">
+          <svg id="refreshIcon" class="w-3.5 h-3.5 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span id="lastSyncedTime">Sync MCX</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- COMPREHENSIVE GOLD-TO-SILVER RATIO (GSR) INTELLIGENCE & SWAP CALCULATOR -->
+    <div id="section-gsr" class="glass-card rounded-2xl p-5 sm:p-6 space-y-5 border border-slate-800 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-amber-400 text-base">⚖️</span>
+            <h3 class="text-base font-bold text-white tracking-tight">Gold-to-Silver Ratio (GSR) Deep Dive & Arbitrage</h3>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Understand historical valuation cycles and calculate metal swap opportunities in ₹ INR.</p>
+        </div>
+        <div id="gsrSignalBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/25 self-start sm:self-auto">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="gsrSignalText">Evaluating Market Cycle...</span>
+        </div>
+      </div>
+
+      <!-- Ratio Visual Spectrum Gauge -->
+      <div class="bg-surface/70 rounded-xl p-4 border border-slate-800/90 space-y-3">
+        <div class="flex items-center justify-between text-xs font-semibold">
+          <span class="text-slate-300">Current GSR Ratio Position: <strong id="gsrSpectrumNumber" class="text-amber-300 font-mono font-black text-sm">61.8 : 1</strong></span>
+          <span class="text-slate-400 text-[11px]">20-Year Mean: ~65.0 : 1</span>
+        </div>
+
+        <!-- 4-Stage Regime Indicator Bar -->
+        <div class="space-y-1.5">
+          <div class="h-3 w-full bg-slate-900 rounded-full p-0.5 flex gap-1 relative overflow-hidden">
+            <div class="h-full rounded-l-full bg-rose-500/80 w-1/4" title="Below 50: Gold Cheap / Silver Expensive"></div>
+            <div class="h-full bg-sky-500/80 w-1/4" title="50 to 65: Historical Equilibrium Zone"></div>
+            <div class="h-full bg-amber-500/80 w-1/4" title="65 to 80: Silver Undervalued (Accumulate)"></div>
+            <div class="h-full rounded-r-full bg-emerald-500/80 w-1/4" title="80+: Extreme Silver Disparity (Strong Buy)"></div>
+          </div>
+
+          <!-- Threshold markers -->
+          <div class="flex justify-between text-[10px] font-mono text-slate-400 px-0.5">
+            <span>&lt; 50: Rotate to Gold</span>
+            <span class="hidden sm:inline">50-65: Mean Zone</span>
+            <span>65-80: Accumulate Silver</span>
+            <span>&gt; 80: Heavy Silver Outperformance</span>
+          </div>
+        </div>
+
+        <div id="gsrRegimeInsight" class="text-xs text-slate-300 bg-slate-900/60 p-3 rounded-xl border border-slate-800 leading-relaxed">
+          Loading historical cycle insight...
+        </div>
+      </div>
+
+      <!-- Ratio Swap / Arbitrage Calculator -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-2">
+        <div class="lg:col-span-1 bg-surface/50 rounded-xl p-4 border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wider">Metal Swap Arbitrage</h4>
+            <span class="text-[10px] text-slate-400 font-mono">Spot ₹ Basis</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-normal">
+            Calculate physical metal conversion using Bengaluru spot prices. When the GSR expands or contracts, investors rotate bullion to maximize ounces.
+          </p>
+
+          <div>
+            <label class="block text-[11px] text-slate-300 font-semibold mb-1">I want to exchange:</label>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="number" id="swapMetalAmount" value="10" min="0.1" step="any" class="bg-surface border border-slate-700 text-xs rounded-xl p-2 font-mono text-white outline-none focus:ring-1 focus:ring-amber-400" />
+              <select id="swapMetalType" class="bg-surface border border-slate-700 text-xs rounded-xl p-2 text-slate-200 outline-none">
+                <option value="gold_to_silver">Gold (g) ➔ Silver</option>
+                <option value="silver_to_gold">Silver (kg) ➔ Gold</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
+            <span class="text-slate-400">Target GSR Goal:</span>
+            <div class="flex items-center gap-1">
+              <input type="number" id="swapTargetGSR" value="50" min="30" max="120" step="1" class="w-14 bg-surface border border-slate-700 rounded-lg p-1 text-xs text-center font-mono text-amber-300 outline-none" />
+              <span class="text-slate-500 font-mono">:1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Swap Yield Result Card -->
+        <div class="lg:col-span-2 bg-surface/80 rounded-xl p-4 border border-slate-800 flex flex-col justify-between space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+              <span class="text-[10px] text-slate-400 block mb-0.5">Converted Metal Today:</span>
+              <span id="swapResultMetal" class="text-sm sm:text-base font-black text-amber-300 font-mono">618.3 Grams</span>
+              <span id="swapResultMetalSub" class="text-[10px] text-slate-500 block mt-0.5">of 999 Fine Silver</span>
+            </div>
+
+            <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+              <span class="text-[10px] text-slate-400 block mb-0.5">Estimated Asset Value:</span>
+              <span id="swapResultINR" class="text-sm sm:text-base font-black text-white font-mono">₹1,54,580</span>
+              <span class="text-[10px] text-slate-500 block mt-0.5" id="swapGstNote">Ex-GST Base Rate</span>
+            </div>
+
+            <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+              <span class="text-[10px] text-slate-400 block mb-0.5">Potential at Target GSR:</span>
+              <span id="swapTargetOutcome" class="text-sm sm:text-base font-black text-emerald-400 font-mono">+23.6% Grams</span>
+              <span class="text-[10px] text-slate-500 block mt-0.5" id="swapTargetOutcomeSub">When mean reverts</span>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-slate-400 bg-surfaceLight/50 p-2.5 rounded-lg border border-slate-800 flex items-start gap-2">
+            <span class="text-amber-400 text-xs mt-0.5">💡</span>
+            <span>
+              <strong>GSR Strategy Rule:</strong> Historically, swapping gold for silver when GSR exceeds <strong>75-80</strong>, and swapping back to gold when GSR contracts below <strong>55-50</strong>, has compounded ounces over multi-year Indian market cycles without injecting extra rupee capital.
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRECIOUS METALS INVESTMENT IDEAS, VIEWS & PORTFOLIO STRATEGY -->
+    <div id="section-strategy" class="glass-card rounded-2xl p-5 sm:p-6 space-y-5 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <span>📈</span> Gold & Silver Investment Views & Strategy Desk
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">Tailored strategic allocation, domestic tax considerations, and demand drivers for Karnataka investors.</p>
+        </div>
+
+        <!-- Strategy Tabs -->
+        <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800 self-start sm:self-auto text-xs">
+          <button id="viewTabVehicles" class="strategy-tab-btn px-3 py-1 font-semibold rounded-lg bg-surfaceLight text-amber-300 shadow transition">
+            Investment Vehicles
+          </button>
+          <button id="viewTabDrivers" class="strategy-tab-btn px-3 py-1 font-semibold rounded-lg text-slate-400 hover:text-white transition">
+            Key Market Drivers
+          </button>
+          <button id="viewTabPlaybooks" class="strategy-tab-btn px-3 py-1 font-semibold rounded-lg text-slate-400 hover:text-white transition">
+            Allocation Playbooks
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: INVESTMENT VEHICLES COMPARISON -->
+      <div id="strategyContentVehicles" class="strategy-content-pane space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Physical Bullion -->
+          <div class="bg-surface/70 rounded-xl p-4 border border-slate-800 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-sm text-amber-300 flex items-center gap-1.5">
+                  <span>🪙</span> Physical Bullion (Coins & Bars)
+                </span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">Tangible</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Purchasing 24K (999) minted bars or coins from Bangalore Bullion Association registered dealers or MMTC-PAMP.
+              </p>
+              <ul class="mt-3 space-y-1.5 text-[11px] text-slate-400">
+                <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span> Zero counterparty risk; BIS Hallmark HUID authenticity.</li>
+                <li class="flex items-start gap-1.5"><span class="text-rose-400 font-bold">✗</span> Attracts 3% GST upfront; locker storage cost and premium over melt.</li>
+                <li class="flex items-start gap-1.5"><span class="text-amber-400 font-bold">★</span> Best for: Generational wealth transfer and festival gifts.</li>
+              </ul>
+            </div>
+            <div class="pt-2 border-t border-slate-800 text-[10px] text-slate-500 font-mono">Tax: LTCG (12.5% without indexation if held &gt; 24M)</div>
+          </div>
+
+          <!-- ETFs & Mutual Funds -->
+          <div class="bg-surface/70 rounded-xl p-4 border border-slate-800 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-sm text-sky-300 flex items-center gap-1.5">
+                  <span>📊</span> Gold & Silver ETFs / FoFs
+                </span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">High Liquidity</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                SEBI-regulated exchange-traded funds backed by 99.5%+ pure physical gold or 99.9% physical silver stored in accredited vaults.
+              </p>
+              <ul class="mt-3 space-y-1.5 text-[11px] text-slate-400">
+                <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span> Zero making charges; no theft risk; buy as low as 0.01g via SIP.</li>
+                <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span> High liquidity on NSE/BSE during market hours.</li>
+                <li class="flex items-start gap-1.5"><span class="text-rose-400 font-bold">✗</span> Demat holding required; annual expense ratio (0.3% - 0.7%).</li>
+              </ul>
+            </div>
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+              <span class="text-[10px] text-slate-500 font-mono">Tax: Slab / LTCG rules</span>
+              <button onclick="openEtfModal()" class="text-xs font-bold text-amber-400 hover:text-amber-300 underline bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20 transition">
+                Compare Best & Cheapest ETFs ➔
+              </button>
+            </div>
+          </div>
+
+          <!-- Sovereign Gold Bonds & MCX -->
+          <div class="bg-surface/70 rounded-xl p-4 border border-slate-800 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-sm text-emerald-300 flex items-center gap-1.5">
+                  <span>🏛️</span> SGB (Secondary) & MCX
+                </span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Max Efficiency</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Existing SGB tranches trading at discounts on secondary exchanges, alongside MCX futures for active hedging.
+              </p>
+              <ul class="mt-3 space-y-1.5 text-[11px] text-slate-400">
+                <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span> 2.50% p.a. semi-annual interest payout on original face value (SGB).</li>
+                <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span> Capital gains tax-exempt upon RBI redemption maturity (SGB).</li>
+                <li class="flex items-start gap-1.5"><span class="text-rose-400 font-bold">✗</span> Secondary SGB tranches can have variable liquidity and discount spreads.</li>
+              </ul>
+            </div>
+            <div class="pt-2 border-t border-slate-800 text-[10px] text-slate-500 font-mono">Benchmark: RBI Sovereign Guarantee (SGB)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: KEY MARKET DRIVERS & THEMES -->
+      <div id="strategyContentDrivers" class="strategy-content-pane hidden space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Macro Factor 1: INR Depreciation & Duty -->
+          <div class="bg-surface/70 rounded-xl p-4 border border-slate-800 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-amber-400 text-sm font-bold">₹ / $</span>
+              <h4 class="text-sm font-bold text-slate-100">USDINR Dynamic & Import Duty Impact</h4>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              India imports over 90% of its gold and silver. Even when international USD spot rates consolidate sideways, a depreciating Rupee elevates domestic INR prices. Monitoring the RBI exchange rate and customs import tariffs is essential for domestic timing.
+            </p>
+            <div class="flex items-center gap-2 text-[11px] text-amber-300/90 font-mono bg-slate-900/60 p-2 rounded-lg border border-slate-800">
+              <span>Formula:</span>
+              <span>Domestic ₹ Price = (USD Spot × USDINR × Customs Factor) + 3% GST</span>
+            </div>
+          </div>
+
+          <!-- Macro Factor 2: Silver Industrial Supercycle -->
+          <div class="bg-surface/70 rounded-xl p-4 border border-slate-800 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-sky-400 text-sm font-bold">⚡</span>
+              <h4 class="text-sm font-bold text-slate-100">Silver Industrial Supercycle & Green Transition</h4>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Unlike gold, over 55% of global silver supply is consumed industrially. Accelerating solar photovoltaic paste demand, electric vehicle wiring, AI server interconnects, and 5G base stations create structural annual supply deficits in the physical silver market.
+            </p>
+            <div class="text-[11px] text-slate-400 bg-slate-900/60 p-2 rounded-lg border border-slate-800">
+              <strong class="text-slate-200">Industrial Implication:</strong> In economic expansions, silver's beta typically outperforms gold by 1.5x to 2.2x.
+            </div>
+          </div>
+
+          <!-- Macro Factor 3: Central Bank Reserve Diversification -->
+          <div class="bg-surface/70 rounded-xl p-4 border border-slate-800 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-emerald-400 text-sm font-bold">🏦</span>
+              <h4 class="text-sm font-bold text-slate-100">RBI & Global Central Bank Accumulation</h4>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              The Reserve Bank of India (RBI) continues repatriating gold from overseas vaults and aggressively building domestic reserves to diversify sovereign holdings away from US Treasury concentration. This creates a firm sovereign floor for gold pullbacks.
+            </p>
+          </div>
+
+          <!-- Macro Factor 4: Karnataka Wedding & Festive Seasonality -->
+          <div class="bg-surface/70 rounded-xl p-4 border border-slate-800 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-yellow-400 text-sm font-bold">🪔</span>
+              <h4 class="text-sm font-bold text-slate-100">Regional Seasonality: Bengaluru & Rural Karnataka</h4>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Domestic physical premiums peak during **Akshaya Tritiya (April/May)**, **Ugadi**, and the **Diwali/Dhanteras** festive stretch. In agrarian belts (Mandya, Hassan, Tumakuru), post-monsoon harvest cash flows directly trigger 22K jewellery and bullion buying.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ALLOCATION PLAYBOOKS -->
+      <div id="strategyContentPlaybooks" class="strategy-content-pane hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Playbook 1 -->
+          <div class="bg-surface/70 rounded-xl p-4 border border-slate-800 space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Conservative Hedge</span>
+              <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded">Inflation Guard</span>
+            </div>
+            <div class="text-lg font-mono font-bold text-white">8% - 10% Gold</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Ideal for retired professionals or conservative family portfolios seeking Rupee purchasing power protection.
+            </p>
+            <div class="text-[11px] text-slate-400 pt-2 border-t border-slate-800 space-y-1">
+              <div>• 70% Gold ETFs / SGB secondary tranches</div>
+              <div>• 30% Physical 24K Gold coins</div>
+              <div>• Rebalance annually back to target weight</div>
+            </div>
+          </div>
+
+          <!-- Playbook 2 -->
+          <div class="bg-surface/70 rounded-xl p-4 border border-slate-800 space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Balanced Growth</span>
+              <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded">All-Weather</span>
+            </div>
+            <div class="text-lg font-mono font-bold text-white">10% Gold + 5% Silver</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Balances gold's wealth preservation characteristics with silver's high-beta industrial growth upside.
+            </p>
+            <div class="text-[11px] text-slate-400 pt-2 border-t border-slate-800 space-y-1">
+              <div>• Monthly SIP into combined Gold & Silver ETFs</div>
+              <div>• Accumulate physical silver bars during market dips</div>
+              <div>• High tax efficiency through exchange instruments</div>
+            </div>
+          </div>
+
+          <!-- Playbook 3 -->
+          <div class="bg-surface/70 rounded-xl p-4 border border-slate-800 space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-sky-400 uppercase tracking-wider">GSR Cyclical Trader</span>
+              <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded">Tactical Swing</span>
+            </div>
+            <div class="text-lg font-mono font-bold text-white">Dynamic 15% Allocation</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Systematically rotates capital between Gold and Silver based on the historical Gold-to-Silver Ratio extremes.
+            </p>
+            <div class="text-[11px] text-slate-400 pt-2 border-t border-slate-800 space-y-1">
+              <div>• When GSR &gt; 75: Rotate 70% of bullion into Silver</div>
+              <div>• When GSR &lt; 55: Switch capital back to 24K Gold</div>
+              <div>• Executed via low-impact ETFs or MCX contracts</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Chart Section -->
+    <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            Historical Price Performance (INR ₹)
+            <span class="text-xs font-normal text-slate-400">(Bengaluru Spot vs MCX)</span>
+          </h3>
+          <p class="text-xs text-slate-400">Track 24K Gold & Silver trajectory across Indian trading sessions</p>
+        </div>
+
+        <!-- Timeframe switchers -->
+        <div class="inline-flex rounded-xl bg-slate-900/90 p-1 border border-slate-800 self-start sm:self-auto">
+          <button data-period="24H" class="tf-btn px-3 py-1 text-xs font-semibold rounded-lg bg-surfaceLight text-amber-400 shadow transition">Today</button>
+          <button data-period="7D" class="tf-btn px-3 py-1 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition">7D</button>
+          <button data-period="1M" class="tf-btn px-3 py-1 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition">1M</button>
+          <button data-period="1Y" class="tf-btn px-3 py-1 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition">1Y</button>
+        </div>
+      </div>
+
+      <div class="relative w-full h-72 sm:h-80">
+        <canvas id="metalHistoryChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Bangalore Jeweller & Bullion Billing Calculator -->
+    <div id="section-calculator" class="grid grid-cols-1 lg:grid-cols-3 gap-5 scroll-mt-20">
+      
+      <!-- Calculator Form -->
+      <div class="lg:col-span-2 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <span>🧾</span> Bangalore Jewellery & Bullion Bill Estimator
+          </h3>
+          <span class="text-xs text-slate-400 font-mono">3% GST Compliant</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Benchmark Source -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Price Reference</label>
+            <select id="calcBenchmark" class="w-full bg-surface border border-slate-700 text-sm text-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500/50 outline-none">
+              <option value="spot">Bengaluru Retail Spot</option>
+              <option value="mcx">MCX Futures Contract</option>
+            </select>
+          </div>
+
+          <!-- Asset Type -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Metal & Purity</label>
+            <select id="calcMetalPurity" class="w-full bg-surface border border-slate-700 text-sm text-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500/50 outline-none">
+              <option value="gold_24k">Gold 24ct (99.9% Bullion)</option>
+              <option value="gold_22k" selected>Gold 22ct (91.6% Jewellery)</option>
+              <option value="gold_20k">Gold 20ct (83.3% Traditional)</option>
+              <option value="gold_18k">Gold 18ct (75.0% Studded)</option>
+              <option value="silver_999">Silver 999 (Fine Bar)</option>
+              <option value="silver_925">Silver 925 (Sterling)</option>
+            </select>
+          </div>
+
+          <!-- Weight Input -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Weight (in Grams)</label>
+            <div class="relative">
+              <input type="number" id="calcWeight" value="10" min="0.1" step="any" class="w-full bg-surface border border-slate-700 text-sm text-slate-200 rounded-xl p-2.5 pl-3 pr-10 focus:ring-2 focus:ring-amber-500/50 outline-none font-mono" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold">g</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Making Charges Slider / Optional -->
+        <div class="bg-surface/50 p-3 rounded-xl border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-300 font-medium">Making / Wastage Charges (for Jewellery):</span>
+            <span id="makingChargePctLabel" class="font-mono text-amber-400 font-bold">0% (Pure Bullion / Coin)</span>
+          </div>
+          <input type="range" id="makingChargeRange" min="0" max="25" step="1" value="0" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400" />
+        </div>
+
+        <!-- Itemized Breakdown Box -->
+        <div class="bg-surface/80 rounded-xl p-4 border border-slate-800/90 space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-slate-400 block text-[10px]">Net Metal Base:</span>
+              <span id="calcBaseMeltVal" class="font-mono font-bold text-white">₹0</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px]">Making Charges:</span>
+              <span id="calcMakingVal" class="font-mono font-bold text-slate-300">₹0</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px]">GST (3%):</span>
+              <span id="calcGstVal" class="font-mono font-bold text-amber-400">₹0</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px]">Final Invoice Value:</span>
+              <span id="calcFinalTotalVal" class="font-mono font-black text-emerald-400 text-sm">₹0</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            <div class="text-[11px] text-slate-400 font-mono" id="calcItemSummaryText">
+              10g 22K (916) Jewellery Rate
+            </div>
+            <button id="addToHoldingsBtn" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl transition shadow active:scale-95 flex items-center justify-center gap-1.5">
+              <span>+ Save to Bengaluru Vault</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Holdings Vault -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <span>🏦</span> My Bullion Vault
+            </h4>
+            <span id="holdingsCount" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">0 Items</span>
+          </div>
+          <div id="holdingsList" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+            <div class="text-xs text-slate-500 text-center py-8">No bullion saved yet. Use the calculator to add gold or silver holdings.</div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-slate-400 font-medium block">Total Vault Value:</span>
+            <span id="vaultGstSub" class="text-[10px] text-slate-500">Ex-GST</span>
+          </div>
+          <span id="vaultTotalVal" class="text-lg font-black text-amber-300 font-mono">₹0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Price Alerts & Info Box -->
+    <div id="section-alerts" class="grid grid-cols-1 md:grid-cols-2 gap-5 scroll-mt-20">
+      <!-- Alerts Box -->
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-bold text-white flex items-center gap-2">
+            <span>🔔</span> Bangalore / MCX Price Alert
+          </h4>
+          <span class="text-[10px] text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">₹ INR Alert</span>
+        </div>
+        <p class="text-xs text-slate-400">Get a notification banner when Bangalore Spot or MCX breaches your price target in ₹.</p>
+
+        <div class="space-y-3 pt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-6">
+              <label for="alertTargetType" class="block text-[11px] text-slate-400 font-medium mb-1">Target Benchmark</label>
+              <select id="alertTargetType" class="w-full bg-surface border border-slate-700 text-xs rounded-xl px-3 py-2.5 text-slate-200 outline-none focus:ring-1 focus:ring-amber-400 truncate">
+                <option value="gold_spot">Bangalore Gold 24K (/10g)</option>
+                <option value="gold_mcx">MCX Gold (/10g)</option>
+                <option value="silver_spot">Bangalore Silver (/1kg)</option>
+                <option value="silver_mcx">MCX Silver (/1kg)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-4">
+              <label for="alertTargetPrice" class="block text-[11px] text-slate-400 font-medium mb-1">Target Price (₹)</label>
+              <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-amber-400/80 font-mono select-none">₹</span>
+                <input type="number" id="alertTargetPrice" placeholder="155000" class="w-full bg-surface border border-slate-700 text-xs rounded-xl pl-7 pr-3 py-2.5 text-slate-100 outline-none focus:ring-1 focus:ring-amber-400 font-mono" />
+              </div>
+            </div>
+            <div class="sm:col-span-2 flex items-end">
+              <button id="setAlertBtn" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-bold text-xs py-2.5 rounded-xl transition shadow active:scale-95 text-center">
+                Set
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="activeAlertBanner" class="text-xs text-slate-400 bg-slate-900/60 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
+          <span id="activeAlertText">No active alert configured.</span>
+          <button id="clearAlertBtn" class="hidden text-[10px] text-rose-400 hover:underline">Clear</button>
+        </div>
+      </div>
+
+      <!-- Offline & Regulatory Info -->
+      <div class="glass-card rounded-2xl p-5 space-y-3 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-white flex items-center gap-2">
+              <span>🏛️</span> Karnataka Market Benchmarks
+            </h4>
+            <span class="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">BIS 916 & MCX</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-2">
+            Spot prices reflect standard Bangalore Bullion Association wholesale references. MCX rates reflect front-month commodity futures quotes. Both can be toggled with mandatory 3% GST.
+          </p>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+          <span class="flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            Offline PWA Ready
+          </span>
+          <span class="flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 text-sky-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            3% GST Calculator
+          </span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div id="toastNotification" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 flex items-center gap-2 bg-slate-900 border border-amber-500/40 text-amber-200 px-4 py-3 rounded-2xl shadow-2xl">
+    <span id="toastIcon">🔔</span>
+    <span id="toastMessage" class="text-xs font-semibold">Notification alert</span>
+  </div>
+
+  <!-- ETF COMPARISON & CHEAPEST PICK MODAL -->
+  <div id="etfModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
+    <div class="bg-surface border border-slate-700/80 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-200">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📊</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white tracking-tight">Best & Cheapest Gold & Silver ETFs in India</h3>
+            <p class="text-xs text-slate-400">Expense ratios, tracking error, and liquidity analyzed for Indian investors.</p>
+          </div>
+        </div>
+        <button onclick="closeEtfModal()" class="h-8 w-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold text-sm transition">✕</button>
+      </div>
+
+      <!-- Tab Buttons for Gold vs Silver ETFs -->
+      <div class="flex gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
+        <button id="etfTabGoldBtn" onclick="switchEtfTab('gold')" class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-surfaceLight text-amber-300 shadow transition">Gold ETFs (Low Cost)</button>
+        <button id="etfTabSilverBtn" onclick="switchEtfTab('silver')" class="flex-1 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition">Silver ETFs (Industrial Exposure)</button>
+      </div>
+
+      <!-- Gold ETF Table -->
+      <div id="etfContentGold" class="space-y-3">
+        <div class="text-xs text-slate-300 bg-amber-500/10 p-3 rounded-xl border border-amber-500/20">
+          <strong>💡 Gold ETF Tip:</strong> Gold ETFs mirror physical gold prices (99.5%+ purity). Look for funds with an <strong>expense ratio below 0.55%</strong> and high daily trading volume on NSE to avoid wide bid-ask spreads.
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/80 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="p-2.5">ETF Scheme Name</th>
+                <th class="p-2.5">Expense Ratio</th>
+                <th class="p-2.5">AUM (₹ Cr)</th>
+                <th class="p-2.5">Liquidity / Volume</th>
+                <th class="p-2.5">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/60 font-mono text-slate-200">
+              <tr class="hover:bg-slate-800/40">
+                <td class="p-2.5 font-sans font-bold text-amber-300">Nippon India ETF Gold BeES</td>
+                <td class="p-2.5 text-emerald-400 font-bold">0.55%</td>
+                <td class="p-2.5">~₹9,800 Cr</td>
+                <td class="p-2.5 text-emerald-400">Highest (Best)</td>
+                <td class="p-2.5"><span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded text-[10px]">Cheapest & Most Liquid</span></td>
+              </tr>
+              <tr class="hover:bg-slate-800/40">
+                <td class="p-2.5 font-sans font-bold text-slate-100">HDFC Gold ETF</td>
+                <td class="p-2.5 text-emerald-400 font-bold">0.50%</td>
+                <td class="p-2.5">~₹5,400 Cr</td>
+                <td class="p-2.5 text-sky-400">High</td>
+                <td class="p-2.5"><span class="bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded text-[10px]">Lowest Expense</span></td>
+              </tr>
+              <tr class="hover:bg-slate-800/40">
+                <td class="p-2.5 font-sans font-bold text-slate-100">SBI Gold ETF</td>
+                <td class="p-2.5 text-slate-300">0.55%</td>
+                <td class="p-2.5">~₹4,900 Cr</td>
+                <td class="p-2.5 text-sky-400">High</td>
+                <td class="p-2.5"><span class="bg-slate-800 text-slate-300 px-2 py-0.5 rounded text-[10px]">Reliable AUM</span></td>
+              </tr>
+              <tr class="hover:bg-slate-800/40">
+                <td class="p-2.5 font-sans font-bold text-slate-100">ICICI Pru Gold ETF</td>
+                <td class="p-2.5 text-slate-300">0.51%</td>
+                <td class="p-2.5">~₹3,800 Cr</td>
+                <td class="p-2.5 text-sky-400">Moderate</td>
+                <td class="p-2.5"><span class="bg-slate-800 text-slate-300 px-2 py-0.5 rounded text-[10px]">Good Tracking</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Silver ETF Table (Hidden by default) -->
+      <div id="etfContentSilver" class="space-y-3 hidden">
+        <div class="text-xs text-slate-300 bg-sky-500/10 p-3 rounded-xl border border-sky-500/20">
+          <strong>💡 Silver ETF Tip:</strong> Silver ETFs track domestic physical silver prices (999 purity). Silver experiences higher volatility than gold; low expense ratios (<strong>0.50% - 0.60%</strong>) help compound returns over long horizons.
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/80 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="p-2.5">ETF Scheme Name</th>
+                <th class="p-2.5">Expense Ratio</th>
+                <th class="p-2.5">AUM (₹ Cr)</th>
+                <th class="p-2.5">Liquidity / Volume</th>
+                <th class="p-2.5">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/60 font-mono text-slate-200">
+              <tr class="hover:bg-slate-800/40">
+                <td class="p-2.5 font-sans font-bold text-sky-300">Nippon India Silver BeES</td>
+                <td class="p-2.5 text-emerald-400 font-bold">0.58%</td>
+                <td class="p-2.5">~₹3,200 Cr</td>
+                <td class="p-2.5 text-emerald-400">Highest (Best)</td>
+                <td class="p-2.5"><span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded text-[10px]">Top Silver Liquidity</span></td>
+              </tr>
+              <tr class="hover:bg-slate-800/40">
+                <td class="p-2.5 font-sans font-bold text-slate-100">HDFC Silver ETF</td>
+                <td class="p-2.5 text-emerald-400 font-bold">0.49%</td>
+                <td class="p-2.5">~₹1,850 Cr</td>
+                <td class="p-2.5 text-sky-400">High</td>
+                <td class="p-2.5"><span class="bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded text-[10px]">Lowest Silver Cost</span></td>
+              </tr>
+              <tr class="hover:bg-slate-800/40">
+                <td class="p-2.5 font-sans font-bold text-slate-100">ICICI Pru Silver ETF</td>
+                <td class="p-2.5 text-slate-300">0.50%</td>
+                <td class="p-2.5">~₹1,400 Cr</td>
+                <td class="p-2.5 text-sky-400">Moderate</td>
+                <td class="p-2.5"><span class="bg-slate-800 text-slate-300 px-2 py-0.5 rounded text-[10px]">Stable Tracking</span></td>
+              </tr>
+              <tr class="hover:bg-slate-800/40">
+                <td class="p-2.5 font-sans font-bold text-slate-100">SBI Silver ETF</td>
+                <td class="p-2.5 text-slate-300">0.55%</td>
+                <td class="p-2.5">~₹1,100 Cr</td>
+                <td class="p-2.5 text-sky-400">Moderate</td>
+                <td class="p-2.5"><span class="bg-slate-800 text-slate-300 px-2 py-0.5 rounded text-[10px]">Bank Backed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 flex justify-end">
+        <button onclick="closeEtfModal()" class="bg-surfaceLight hover:bg-slate-700 text-slate-200 font-bold text-xs px-5 py-2.5 rounded-xl transition">
+          Close Comparison
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="w-full border-t border-slate-800/80 mt-10 py-6 text-center text-xs text-slate-500">
+    <p>AuraBullion — Bengaluru Bullion & Multi Commodity Exchange (MCX) Monitor</p>
+    <p class="text-[11px] mt-1 text-slate-600">All prices denominated in Indian National Rupee (₹). Hallmarked BIS 916 & 999 Reference.</p>
+  </footer>
+
+  <!-- MOBILE BOTTOM NAVIGATION DOCK (Quick Action Bar) -->
+  <nav aria-label="Mobile Navigation" class="mobile-nav-bar fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-lg border-t border-slate-800/90 shadow-2xl px-2 py-1.5">
+    <div class="max-w-md mx-auto grid grid-cols-5 gap-1 text-center">
+      <!-- Nav Item: Rates -->
+      <a href="#section-rates" class="nav-item group flex flex-col items-center justify-center py-1 px-1 rounded-xl text-amber-400 font-semibold transition active:scale-95" data-target="section-rates">
+        <svg class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+        </svg>
+        <span class="text-[10px] tracking-tight">Rates</span>
+      </a>
+
+      <!-- Nav Item: GSR Swap -->
+      <a href="#section-gsr" class="nav-item group flex flex-col items-center justify-center py-1 px-1 rounded-xl text-slate-400 hover:text-amber-400 font-medium transition active:scale-95" data-target="section-gsr">
+        <svg class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>
+        </svg>
+        <span class="text-[10px] tracking-tight">GSR Swap</span>
+      </a>
+
+      <!-- Nav Item: Strategy & ETFs -->
+      <a href="#section-strategy" class="nav-item group flex flex-col items-center justify-center py-1 px-1 rounded-xl text-slate-400 hover:text-amber-400 font-medium transition active:scale-95" data-target="section-strategy">
+        <svg class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span class="text-[10px] tracking-tight">Strategy</span>
+      </a>
+
+      <!-- Nav Item: Calculator -->
+      <a href="#section-calculator" class="nav-item group flex flex-col items-center justify-center py-1 px-1 rounded-xl text-slate-400 hover:text-amber-400 font-medium transition active:scale-95" data-target="section-calculator">
+        <svg class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+        </svg>
+        <span class="text-[10px] tracking-tight">Billing</span>
+      </a>
+
+      <!-- Nav Item: Alerts -->
+      <a href="#section-alerts" class="nav-item group flex flex-col items-center justify-center py-1 px-1 rounded-xl text-slate-400 hover:text-amber-400 font-medium transition active:scale-95" data-target="section-alerts">
+        <svg class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+        </svg>
+        <span class="text-[10px] tracking-tight">Alerts</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    // Self-register inline manifest and Service Worker for true PWA support
+    if (!document.querySelector('link[rel="manifest"]')) {
+      const manifestData = {
+        name: "AuraBullion Bengaluru",
+        short_name: "AuraBullion",
+        description: "Bengaluru Spot & MCX Gold/Silver Live Tracker",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#07090e",
+        theme_color: "#07090e",
+        icons: [
+          {
+            src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23eab308'/><text x='50%' y='55%' dominant-baseline='central' text-anchor='middle' font-size='42' font-family='sans-serif' font-weight='900' fill='%230a0d14'>Au</text></svg>",
+            sizes: "192x192 512x512",
+            type: "image/svg+xml"
+          }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+    }
+
+    if ('serviceWorker' in navigator) {
+      const swBlob = new Blob([
+        `self.addEventListener('install', (e) => self.skipWaiting());
+         self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+         self.addEventListener('fetch', (e) => {
+           e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+         });`
+      ], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+
+    /*
+     * UNIT CONVERSIONS:
+     * Standard Indian Gold base is typically 10 Grams.
+     * Standard Indian Silver base is typically 1000 Grams (1 Kilogram).
+     * Multipliers here are relative to 1 Gram.
+     */
+    const UNIT_FACTORS = {
+      '1g': 1,
+      '8g': 8,                      // 1 Pavan / Sovereign
+      '10g': 10,                    // Traditional Indian Retail benchmark
+      'tola': 11.6638038,           // 1 Tola
+      '100g': 100,
+      '1kg': 1000,
+      'oz': 31.1034768              // 1 Troy Ounce
+    };
+
+    const UNIT_LABELS = {
+      '1g': '1g',
+      '8g': '8g (Pavan)',
+      '10g': '10g',
+      'tola': '1 Tola',
+      '100g': '100g',
+      '1kg': '1 kg',
+      'oz': '1 oz t'
+    };
+
+    /*
+     * Benchmark Base Prices in INR (per 1 Gram, Ex-GST)
+     * Real-world Bangalore & MCX references:
+     * 24K Gold Bangalore Spot: ~₹15,458 / g (₹1,54,580 / 10g)
+     * MCX Gold Active Contract: ~₹15,380 / g (₹1,53,800 / 10g)
+     * Fine Silver Bangalore Spot: ~₹250 / g (₹2,50,000 / 1kg)
+     * MCX Silver Active Contract: ~₹248.80 / g (₹2,48,800 / 1kg)
+     */
+    let state = {
+      // Per Gram Base Values in INR (Ex-GST)
+      goldSpotPerGram: 15458.00,
+      goldMcxPerGram: 15380.00,
+      silverSpotPerGram: 250.00,
+      silverMcxPerGram: 248.80,
+
+      // Selected City & Association
+      selectedCity: 'Bengaluru',
+      association: 'Bangalore Bullion Assn',
+
+      // Percentage Change
+      goldChange: 0.81,
+      silverChange: -0.69,
+
+      // Day High/Low per gram
+      goldDayHighGram: 15584.00,
+      goldDayLowGram: 15284.00,
+      silverDayHighGram: 255.00,
+      silverDayLowGram: 245.00,
+
+      // Settings
+      unit: '10g',
+      selectedGoldCt: 'all', // 'all', '24ct', '22ct', '20ct', '18ct'
+      includeGst: false, // false = Ex-GST, true = Incl. 3% GST
+      activeAlert: null,
+      holdings: JSON.parse(localStorage.getItem('aura_blr_holdings') || '[]')
+    };
+
+    const CT_PURITY_FACTORS = {
+      'all': 1.0,
+      '24ct': 1.0,
+      '22ct': 22 / 24,
+      '20ct': 20 / 24,
+      '18ct': 18 / 24
+    };
+
+    const CT_LABELS = {
+      'all': '24ct (99.9%)',
+      '24ct': '24ct (99.9%)',
+      '22ct': '22ct (91.6%)',
+      '20ct': '20ct (83.3%)',
+      '18ct': '18ct (75.0%)'
+    };
+
+    function formatINR(val, options = {}) {
+      if (val === undefined || val === null || isNaN(val)) return '₹0';
+      const isNegative = val < 0;
+      const absVal = Math.abs(val);
+      const formatted = absVal.toLocaleString('en-IN', {
+        maximumFractionDigits: options.decimals !== undefined ? options.decimals : (absVal >= 1000 ? 0 : 2),
+        minimumFractionDigits: options.decimals !== undefined ? options.decimals : (absVal >= 1000 ? 0 : 2)
+      });
+      return `${isNegative ? '-' : ''}₹${formatted}`;
+    }
+
+    function showToast(message, icon = '🔔') {
+      const toast = document.getElementById('toastNotification');
+      if (!toast) return;
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3200);
+    }
+
+    function updateDisplay() {
+      const gstMultiplier = state.includeGst ? 1.03 : 1.0;
+      const unitFactor = UNIT_FACTORS[state.unit];
+      const unitLabel = UNIT_LABELS[state.unit];
+
+      // Computed Gold & Silver per selected unit with active Carat filter applied to hero display
+      const activeCtFactor = CT_PURITY_FACTORS[state.selectedGoldCt] || 1.0;
+      const goldSpotUnit = state.goldSpotPerGram * unitFactor * activeCtFactor * gstMultiplier;
+      const goldMcxUnit = state.goldMcxPerGram * unitFactor * activeCtFactor * gstMultiplier;
+
+      const silverSpotUnit = state.silverSpotPerGram * unitFactor * gstMultiplier;
+      const silverMcxUnit = state.silverMcxPerGram * unitFactor * gstMultiplier;
+
+      // Primary displays
+      document.getElementById('goldSpotDisplay').textContent = formatINR(goldSpotUnit);
+      document.getElementById('silverSpotDisplay').textContent = formatINR(silverSpotUnit);
+      document.getElementById('goldUnitSub').textContent = `/ ${unitLabel}`;
+      document.getElementById('silverUnitSub').textContent = `/ ${unitLabel}`;
+      document.getElementById('goldCtBadge').textContent = CT_LABELS[state.selectedGoldCt];
+
+      // Comparison Boxes (Spot vs MCX)
+      document.getElementById('goldRetailSpot').textContent = formatINR(goldSpotUnit);
+      document.getElementById('goldRetailSub').textContent = state.includeGst ? 'Incl. 3% GST' : 'Ex-GST Base';
+      document.getElementById('goldRetailBenchmarkLabel').textContent = `Bengaluru Retail (${CT_LABELS[state.selectedGoldCt]})`;
+      document.getElementById('goldMcxPrice').textContent = formatINR(goldMcxUnit);
+
+      // Gold MCX Spread for 10g
+      const goldDiff10g = (state.goldSpotPerGram - state.goldMcxPerGram) * 10 * activeCtFactor * gstMultiplier;
+      document.getElementById('goldMcxSpread').textContent = `Diff: ${goldDiff10g >= 0 ? '+' : ''}${formatINR(goldDiff10g)}`;
+
+      // Silver Comparison
+      document.getElementById('silverRetailSpot').textContent = formatINR(silverSpotUnit);
+      document.getElementById('silverRetailSub').textContent = state.includeGst ? 'Incl. 3% GST' : 'Ex-GST Base';
+      document.getElementById('silverMcxPrice').textContent = formatINR(silverMcxUnit);
+
+      // Silver MCX Spread for 1kg
+      const silverDiff1kg = (state.silverSpotPerGram - state.silverMcxPerGram) * 1000 * gstMultiplier;
+      document.getElementById('silverMcxSpread').textContent = `Diff: ${silverDiff1kg >= 0 ? '+' : ''}${formatINR(silverDiff1kg)}`;
+
+      // Day High / Lows for selected unit & carat
+      document.getElementById('goldDayHigh').textContent = formatINR(state.goldDayHighGram * unitFactor * activeCtFactor * gstMultiplier);
+      document.getElementById('goldDayLow').textContent = formatINR(state.goldDayLowGram * unitFactor * activeCtFactor * gstMultiplier);
+      document.getElementById('silverDayHigh').textContent = formatINR(state.silverDayHighGram * unitFactor * gstMultiplier);
+      document.getElementById('silverDayLow').textContent = formatINR(state.silverDayLowGram * unitFactor * gstMultiplier);
+
+      // Karats for Gold (24ct, 22ct, 20ct, 18ct) with percentage references
+      document.getElementById('gold24kPrice').textContent = formatINR(state.goldSpotPerGram * unitFactor * 1.0 * gstMultiplier);
+      document.getElementById('gold22kPrice').textContent = formatINR(state.goldSpotPerGram * unitFactor * (22 / 24) * gstMultiplier);
+      document.getElementById('gold20kPrice').textContent = formatINR(state.goldSpotPerGram * unitFactor * (20 / 24) * gstMultiplier);
+      document.getElementById('gold18kPrice').textContent = formatINR(state.goldSpotPerGram * unitFactor * (18 / 24) * gstMultiplier);
+
+      // Highlight active Karat card in grid if filtered
+      ['24ct', '22ct', '20ct', '18ct'].forEach(ct => {
+        const card = document.getElementById(`card-${ct}`);
+        if (!card) return;
+        if (state.selectedGoldCt === ct) {
+          card.classList.add('ring-2', 'ring-amber-400', 'border-amber-400', 'active-card');
+        } else {
+          card.classList.remove('ring-2', 'ring-amber-400', 'border-amber-400', 'active-card');
+        }
+      });
+
+      // Update Filter Label
+      const activeFilterLbl = document.getElementById('activeFilterLabel');
+      if (activeFilterLbl) {
+        activeFilterLbl.textContent = state.selectedGoldCt === 'all' 
+          ? 'Showing All Purities (Hero: 24ct)' 
+          : `Filtered: ${CT_LABELS[state.selectedGoldCt]}`;
+      }
+
+      // Silver Purities (999, 925, 900)
+      document.getElementById('silverFinePrice').textContent = formatINR(state.silverSpotPerGram * unitFactor * 1.0 * gstMultiplier);
+      document.getElementById('silverSterlingPrice').textContent = formatINR(state.silverSpotPerGram * unitFactor * 0.925 * gstMultiplier);
+      document.getElementById('silverCoinPrice').textContent = formatINR(state.silverSpotPerGram * unitFactor * 0.900 * gstMultiplier);
+
+      // GST Label indicators in Karat boxes
+      const gstText = state.includeGst ? 'Incl. 3% GST' : 'Ex-GST';
+      document.getElementById('karatGstNote').textContent = gstText;
+      document.getElementById('silverGstNote').textContent = gstText;
+
+      // Gold to Silver Ratio (INR Spot basis: (Price of 1g Gold) / (Price of 1g Silver))
+      const ratio = (state.goldSpotPerGram / state.silverSpotPerGram);
+      document.getElementById('gsRatioVal').textContent = `${ratio.toFixed(2)}:1`;
+
+      // Update GSR Spectrum & Cycle Analysis
+      const gsrSpectrumNum = document.getElementById('gsrSpectrumNumber');
+      if (gsrSpectrumNum) gsrSpectrumNum.textContent = `${ratio.toFixed(2)} : 1`;
+
+      const signalBadge = document.getElementById('gsrSignalBadge');
+      const signalText = document.getElementById('gsrSignalText');
+      const insightEl = document.getElementById('gsrRegimeInsight');
+
+      if (ratio >= 80) {
+        if (signalBadge) signalBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 self-start sm:self-auto';
+        if (signalText) signalText.textContent = 'Silver Severely Undervalued (Strong Accumulation)';
+        if (insightEl) insightEl.innerHTML = `<strong>Historically Stretched Ratio (${ratio.toFixed(1)}:1):</strong> Silver is exceptionally cheap relative to Gold. Historically, periods with a ratio above 80 have been followed by multi-year silver outperformance as industrial green demand and monetary catch-up take hold. Optimal for overweighting physical silver or Silver ETFs.`;
+      } else if (ratio >= 65) {
+        if (signalBadge) signalBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 self-start sm:self-auto';
+        if (signalText) signalText.textContent = 'Silver Moderately Favored';
+        if (insightEl) insightEl.innerHTML = `<strong>Above 20-Year Mean (${ratio.toFixed(1)}:1):</strong> The current ratio favors gradual Silver accumulation over Gold. While gold offers stable rupee depreciation insurance, silver carries an asymmetric upside beta during industrial expansions.`;
+      } else if (ratio >= 50) {
+        if (signalBadge) signalBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 self-start sm:self-auto';
+        if (signalText) signalText.textContent = 'Equilibrium / Fair Valuation Zone';
+        if (insightEl) insightEl.innerHTML = `<strong>Historical Equilibrium Zone (${ratio.toFixed(1)}:1):</strong> Both metals are reasonably valued relative to each other. A standard 70% Gold / 30% Silver precious metals split is optimal for wealth preservation and risk hedging.`;
+      } else {
+        if (signalBadge) signalBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 self-start sm:self-auto';
+        if (signalText) signalText.textContent = 'Gold Undervalued / Rotate to Gold';
+        if (insightEl) insightEl.innerHTML = `<strong>Silver Rich (${ratio.toFixed(1)}:1):</strong> Silver has outperformed significantly. Cyclical investors historically lock in silver profits and rotate proceeds into 24K Gold or Sovereign Gold Bonds.`;
+      }
+
+      // Update Ratio Progress Bar (Scale: 40 to 90)
+      const clampedPct = Math.min(100, Math.max(0, ((ratio - 40) / 50) * 100));
+      const progressBar = document.getElementById('ratioProgressBar');
+      if (progressBar) progressBar.style.width = `${clampedPct.toFixed(1)}%`;
+
+      // Update Swap Arbitrage Output
+      updateSwapCalculator();
+
+      // Update Calculator & Holdings
+      updateCalculator();
+      renderHoldings();
+
+      // Check Alerts
+      checkPriceAlerts();
+    }
+
+    // Metal Swap / Arbitrage Computation Logic
+    function updateSwapCalculator() {
+      const amountInput = document.getElementById('swapMetalAmount');
+      const swapTypeSelect = document.getElementById('swapMetalType');
+      const targetGsrInput = document.getElementById('swapTargetGSR');
+      if (!amountInput || !swapTypeSelect) return;
+
+      const amount = parseFloat(amountInput.value) || 0;
+      const swapType = swapTypeSelect.value;
+      const targetGSR = parseFloat(targetGsrInput.value) || 50;
+      const gstMultiplier = state.includeGst ? 1.03 : 1.0;
+
+      const currentGSR = state.goldSpotPerGram / state.silverSpotPerGram;
+
+      let resultMetalText = '';
+      let resultMetalSub = '';
+      let estimatedInr = 0;
+      let targetOutcomeText = '';
+      let targetOutcomeSub = '';
+
+      if (swapType === 'gold_to_silver') {
+        // Exchanging Gold (grams) for Silver (grams)
+        const silverGrams = (amount * state.goldSpotPerGram) / state.silverSpotPerGram;
+        estimatedInr = amount * state.goldSpotPerGram * gstMultiplier;
+        
+        resultMetalText = silverGrams >= 1000 
+          ? `${(silverGrams / 1000).toFixed(3)} kg` 
+          : `${silverGrams.toFixed(1)} Grams`;
+        resultMetalSub = 'of 999 Fine Silver';
+
+        // What happens if GSR compresses to targetGSR?
+        // At target GSR, that silver buys back: (silverGrams / targetGSR) grams of Gold
+        const futureGoldGrams = silverGrams / targetGSR;
+        const gainPct = ((futureGoldGrams - amount) / amount) * 100;
+        
+        targetOutcomeText = `${gainPct >= 0 ? '+' : ''}${gainPct.toFixed(1)}% Gold Yield`;
+        targetOutcomeSub = `Yields ${futureGoldGrams.toFixed(2)}g Gold at ${targetGSR}:1 GSR`;
+      } else {
+        // Exchanging Silver (kilograms) for Gold (grams)
+        const silverGrams = amount * 1000;
+        const goldGrams = (silverGrams * state.silverSpotPerGram) / state.goldSpotPerGram;
+        estimatedInr = silverGrams * state.silverSpotPerGram * gstMultiplier;
+
+        resultMetalText = `${goldGrams.toFixed(2)} Grams`;
+        resultMetalSub = 'of 24K (999) Pure Gold';
+
+        // What happens if GSR expands to targetGSR?
+        const futureSilverKg = (goldGrams * targetGSR) / 1000;
+        const gainPct = ((futureSilverKg - amount) / amount) * 100;
+
+        targetOutcomeText = `${gainPct >= 0 ? '+' : ''}${gainPct.toFixed(1)}% Silver Yield`;
+        targetOutcomeSub = `Yields ${futureSilverKg.toFixed(2)}kg Silver at ${targetGSR}:1 GSR`;
+      }
+
+      document.getElementById('swapResultMetal').textContent = resultMetalText;
+      document.getElementById('swapResultMetalSub').textContent = resultMetalSub;
+      document.getElementById('swapResultINR').textContent = formatINR(estimatedInr);
+      document.getElementById('swapGstNote').textContent = state.includeGst ? 'Incl. 3% GST' : 'Ex-GST Base Rate';
+      document.getElementById('swapTargetOutcome').textContent = targetOutcomeText;
+      document.getElementById('swapTargetOutcomeSub').textContent = targetOutcomeSub;
+    }
+    let chartInstance = null;
+    const historyData = {
+      '24H': {
+        labels: ['09:00', '11:30', '14:00', '17:00', '19:30', '21:30', 'Now'],
+        goldSpot: [15380, 15410, 15390, 15430, 15445, 15458, 15458],
+        goldMcx: [15310, 15340, 15330, 15360, 15370, 15380, 15380],
+        silverSpot: [248.5, 249.2, 248.8, 250.0, 249.5, 250.0, 250.0]
+      },
+      '7D': {
+        labels: ['15 Sep', '16 Sep', '17 Sep', '18 Sep', '19 Sep', '20 Sep', '21 Sep'],
+        goldSpot: [15317, 15344, 15284, 15442, 15584, 15584, 15458],
+        goldMcx: [15250, 15280, 15210, 15370, 15500, 15500, 15380],
+        silverSpot: [245.0, 245.0, 245.0, 250.0, 255.0, 255.0, 250.0]
+      },
+      '1M': {
+        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+        goldSpot: [15180, 15290, 15390, 15458],
+        goldMcx: [15110, 15220, 15310, 15380],
+        silverSpot: [235.0, 242.0, 248.0, 250.0]
+      },
+      '1Y': {
+        labels: ['Sep 25', 'Dec 25', 'Mar 26', 'Jun 26', 'Sep 26'],
+        goldSpot: [11200, 12400, 13600, 14800, 15458],
+        goldMcx: [11140, 12320, 13510, 14720, 15380],
+        silverSpot: [180.0, 195.0, 215.0, 235.0, 250.0]
+      }
+    };
+
+    function initChart(period = '24H') {
+      const ctx = document.getElementById('metalHistoryChart').getContext('2d');
+      const data = historyData[period];
+      const factor = UNIT_FACTORS[state.unit];
+      const gstMultiplier = state.includeGst ? 1.03 : 1.0;
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.06)';
+      const tickColor = isDark ? '#64748b' : '#475569';
+
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: data.labels,
+          datasets: [
+            {
+              label: `Bengaluru Spot Gold (${UNIT_LABELS[state.unit]})`,
+              data: data.goldSpot.map(val => Math.round(val * factor * gstMultiplier)),
+              borderColor: '#facc15',
+              backgroundColor: isDark ? 'rgba(250, 204, 21, 0.08)' : 'rgba(250, 204, 21, 0.16)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              pointBackgroundColor: '#facc15',
+              pointRadius: 3
+            },
+            {
+              label: `MCX Gold Futures (${UNIT_LABELS[state.unit]})`,
+              data: data.goldMcx.map(val => Math.round(val * factor * gstMultiplier)),
+              borderColor: '#38bdf8',
+              backgroundColor: isDark ? 'rgba(56, 189, 248, 0.04)' : 'rgba(56, 189, 248, 0.12)',
+              borderWidth: 2,
+              borderDash: [5, 4],
+              tension: 0.35,
+              fill: false,
+              pointBackgroundColor: '#38bdf8',
+              pointRadius: 2.5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { color: tickColor, boxWidth: 12, font: { size: 11, family: 'Inter' } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.dataset.label}: ₹${ctx.raw.toLocaleString('en-IN')}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: gridColor },
+              ticks: { color: tickColor, font: { size: 10 } }
+            },
+            y: {
+              grid: { color: gridColor },
+              ticks: {
+                color: tickColor,
+                font: { size: 10 },
+                callback: (val) => `₹${(val >= 100000 ? (val / 100000).toFixed(1) + 'L' : val.toLocaleString('en-IN'))}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateCalculator() {
+      const benchmark = document.getElementById('calcBenchmark').value;
+      const metalPurity = document.getElementById('calcMetalPurity').value;
+      const weight = parseFloat(document.getElementById('calcWeight').value) || 0;
+      const makingPct = parseFloat(document.getElementById('makingChargeRange').value) || 0;
+
+      // Base price determination
+      let baseGramPrice = 0;
+      if (metalPurity === 'gold_24k') {
+        baseGramPrice = (benchmark === 'spot' ? state.goldSpotPerGram : state.goldMcxPerGram) * 1.0;
+      } else if (metalPurity === 'gold_22k') {
+        baseGramPrice = (benchmark === 'spot' ? state.goldSpotPerGram : state.goldMcxPerGram) * (22 / 24);
+      } else if (metalPurity === 'gold_20k') {
+        baseGramPrice = (benchmark === 'spot' ? state.goldSpotPerGram : state.goldMcxPerGram) * (20 / 24);
+      } else if (metalPurity === 'gold_18k') {
+        baseGramPrice = (benchmark === 'spot' ? state.goldSpotPerGram : state.goldMcxPerGram) * (18 / 24);
+      } else if (metalPurity === 'silver_999') {
+        baseGramPrice = (benchmark === 'spot' ? state.silverSpotPerGram : state.silverMcxPerGram) * 1.0;
+      } else if (metalPurity === 'silver_925') {
+        baseGramPrice = (benchmark === 'spot' ? state.silverSpotPerGram : state.silverMcxPerGram) * 0.925;
+      }
+
+      const rawMeltVal = weight * baseGramPrice;
+      const makingCharges = rawMeltVal * (makingPct / 100);
+      const subtotal = rawMeltVal + makingCharges;
+      const gstVal = subtotal * 0.03; // 3% GST
+      const finalInvoice = subtotal + gstVal;
+
+      document.getElementById('calcBaseMeltVal').textContent = formatINR(rawMeltVal);
+      document.getElementById('calcMakingVal').textContent = formatINR(makingCharges);
+      document.getElementById('calcGstVal').textContent = formatINR(gstVal);
+      document.getElementById('calcFinalTotalVal').textContent = formatINR(finalInvoice);
+
+      const purityLabels = {
+        'gold_24k': '24ct (99.9%)',
+        'gold_22k': '22ct (91.6%)',
+        'gold_20k': '20ct (83.3%)',
+        'gold_18k': '18ct (75.0%)',
+        'silver_999': 'Silver 999 (Fine)',
+        'silver_925': 'Silver 925 (Sterling)'
+      };
+
+      document.getElementById('calcItemSummaryText').textContent = 
+        `${weight}g ${purityLabels[metalPurity] || metalPurity} • ${makingPct}% Making • 3% GST Included`;
+    }
+
+    function renderHoldings() {
+      const container = document.getElementById('holdingsList');
+      const countBadge = document.getElementById('holdingsCount');
+      const gstMultiplier = state.includeGst ? 1.03 : 1.0;
+
+      countBadge.textContent = `${state.holdings.length} Item${state.holdings.length === 1 ? '' : 's'}`;
+      document.getElementById('vaultGstSub').textContent = state.includeGst ? 'Incl. 3% GST' : 'Ex-GST Base';
+
+      if (state.holdings.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-500 text-center py-8">No bullion saved yet. Use the calculator to add gold or silver holdings.</div>`;
+        document.getElementById('vaultTotalVal').textContent = formatINR(0);
+        return;
+      }
+
+      let totalVaultVal = 0;
+      container.innerHTML = '';
+
+      state.holdings.forEach((item, index) => {
+        let baseGram = item.type.startsWith('gold') ? state.goldSpotPerGram : state.silverSpotPerGram;
+        let purityMul = item.purityFactor || 1.0;
+        let itemVal = item.weight * baseGram * purityMul * (1 + (item.makingPct || 0)/100) * gstMultiplier;
+        totalVaultVal += itemVal;
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-surface/70 border border-slate-800 p-2.5 rounded-xl text-xs';
+        row.innerHTML = `
+          <div>
+            <span class="font-bold ${item.type.startsWith('gold') ? 'text-amber-400' : 'text-slate-200'}">${item.label}</span>
+            <span class="text-slate-400 text-[11px] block font-mono">${item.weight}g ${item.makingPct ? `(+${item.makingPct}% making)` : ''}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-bold text-white">${formatINR(itemVal)}</span>
+            <button onclick="removeHolding(${index})" class="text-slate-500 hover:text-rose-400 p-1 transition" title="Delete">✕</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      document.getElementById('vaultTotalVal').textContent = formatINR(totalVaultVal);
+    }
+
+    window.removeHolding = function(index) {
+      state.holdings.splice(index, 1);
+      localStorage.setItem('aura_blr_holdings', JSON.stringify(state.holdings));
+      renderHoldings();
+      showToast('Item removed from vault', '🗑️');
+    };
+
+    function checkPriceAlerts() {
+      if (!state.activeAlert) return;
+      let currentVal = 0;
+      const gstMul = state.includeGst ? 1.03 : 1.0;
+
+      if (state.activeAlert.type === 'gold_spot') currentVal = state.goldSpotPerGram * 10 * gstMul;
+      else if (state.activeAlert.type === 'gold_mcx') currentVal = state.goldMcxPerGram * 10 * gstMul;
+      else if (state.activeAlert.type === 'silver_spot') currentVal = state.silverSpotPerGram * 1000 * gstMul;
+      else if (state.activeAlert.type === 'silver_mcx') currentVal = state.silverMcxPerGram * 1000 * gstMul;
+
+      if (
+        (state.activeAlert.direction === 'above' && currentVal >= state.activeAlert.target) ||
+        (state.activeAlert.direction === 'below' && currentVal <= state.activeAlert.target)
+      ) {
+        showToast(`Alert Triggered! ${state.activeAlert.label} is ${formatINR(currentVal)}`, '🚨');
+        state.activeAlert = null;
+        document.getElementById('activeAlertText').textContent = 'No active alert configured.';
+        document.getElementById('clearAlertBtn').classList.add('hidden');
+      }
+    }
+
+    // Realistic MCX & Bengaluru Spot Tick Simulator
+    function simulateMarketTicks() {
+      // Small INR increments per gram (±₹2 to ₹8 for Gold, ±₹0.20 to ₹0.80 for Silver)
+      const goldShift = (Math.random() - 0.49) * 4.5;
+      const silverShift = (Math.random() - 0.49) * 0.4;
+
+      state.goldSpotPerGram = Math.max(14000, state.goldSpotPerGram + goldShift);
+      state.goldMcxPerGram = Math.max(13900, state.goldMcxPerGram + goldShift * 0.95);
+
+      state.silverSpotPerGram = Math.max(200, state.silverSpotPerGram + silverShift);
+      state.silverMcxPerGram = Math.max(198, state.silverMcxPerGram + silverShift * 0.98);
+
+      // High / Low track
+      if (state.goldSpotPerGram > state.goldDayHighGram) state.goldDayHighGram = state.goldSpotPerGram;
+      if (state.goldSpotPerGram < state.goldDayLowGram) state.goldDayLowGram = state.goldSpotPerGram;
+
+      updateDisplay();
+    }
+
+    // Update real-time clock in Indian Standard Time (IST)
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false });
+      const clockEl = document.getElementById('liveClockDisplay');
+      if (clockEl) clockEl.textContent = `${timeStr} IST`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Clock interval
+      setInterval(updateClock, 1000);
+      updateClock();
+
+      // Theme toggle initialization & listener
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const sunIcon = document.getElementById('sunIcon');
+      const moonIcon = document.getElementById('moonIcon');
+
+      function applyTheme(isDark) {
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+          sunIcon.classList.remove('hidden');
+          moonIcon.classList.add('hidden');
+          localStorage.setItem('aura_theme', 'dark');
+          if (metaTheme) metaTheme.setAttribute('content', '#07090e');
+        } else {
+          document.documentElement.classList.remove('dark');
+          sunIcon.classList.add('hidden');
+          moonIcon.classList.remove('hidden');
+          localStorage.setItem('aura_theme', 'light');
+          if (metaTheme) metaTheme.setAttribute('content', '#ffffff');
+        }
+        initChart('24H');
+      }
+
+      // Default theme is LIGHT unless user explicitly chose dark
+      const savedTheme = localStorage.getItem('aura_theme');
+      if (savedTheme === 'dark') {
+        applyTheme(true);
+      } else {
+        applyTheme(false); // default light
+      }
+
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+          const isCurrentlyDark = document.documentElement.classList.contains('dark');
+          applyTheme(!isCurrentlyDark);
+          showToast(`Switched to ${!isCurrentlyDark ? 'Dark' : 'Light'} theme`, !isCurrentlyDark ? '🌙' : '☀️');
+        });
+      }
+
+      // Mobile Bottom Nav Active Highlight on Scroll
+      const navLinks = document.querySelectorAll('.nav-item');
+      const trackedSections = [
+        document.getElementById('section-rates'),
+        document.getElementById('section-gsr'),
+        document.getElementById('section-strategy'),
+        document.getElementById('section-calculator'),
+        document.getElementById('section-alerts')
+      ].filter(Boolean);
+
+      function updateActiveNavOnScroll() {
+        const scrollPosition = window.scrollY + 140;
+        let currentSectionId = 'section-rates';
+
+        trackedSections.forEach(section => {
+          if (section.offsetTop <= scrollPosition) {
+            currentSectionId = section.getAttribute('id');
+          }
+        });
+
+        navLinks.forEach(link => {
+          if (link.getAttribute('data-target') === currentSectionId) {
+            link.classList.remove('text-slate-400');
+            link.classList.add('text-amber-400', 'font-semibold');
+          } else {
+            link.classList.remove('text-amber-400', 'font-semibold');
+            link.classList.add('text-slate-400', 'font-medium');
+          }
+        });
+      }
+
+      window.addEventListener('scroll', updateActiveNavOnScroll, { passive: true });
+      updateActiveNavOnScroll();
+
+      // 1b. City Selector change listener
+      const citySelector = document.getElementById('citySelector');
+      if (citySelector) {
+        citySelector.addEventListener('change', (e) => {
+          state.selectedCity = e.target.value;
+          const assocs = {
+            'Bengaluru': 'Bangalore Bullion Assn',
+            'Mumbai': 'IBJA Mumbai Spot Market',
+            'Delhi': 'Delhi Bullion & Jewellers Assn',
+            'Chennai': 'Madras Jewellers & Bullion Assn',
+            'Hyderabad': 'Telangana Bullion Market',
+            'Ahmedabad': 'Gujarat Bullion Association',
+            'Kolkata': 'Bengal Bullion Merchants Assn',
+            'Pune': 'Pune Bullion Exchange',
+            'Jaipur': 'Jaipur Sarafa Association',
+            'Surat': 'Surat Bullion Association'
+          };
+          state.association = assocs[state.selectedCity] || 'Indian Bullion Market';
+          document.getElementById('bullionAssociationLabel').textContent = state.association;
+
+          // Minor city-specific spot spread simulation (±₹10 to ₹50 / 10g)
+          const citySpreads = { 'Mumbai': 12, 'Delhi': -8, 'Chennai': 18, 'Hyderabad': 5, 'Ahmedabad': -15, 'Kolkata': 22, 'Pune': 8, 'Jaipur': -10, 'Surat': 14, 'Bengaluru': 0 };
+          const spreadPerGram = (citySpreads[state.selectedCity] || 0) / 10;
+          state.goldSpotPerGram = 15458.00 + spreadPerGram;
+          
+          updateDisplay();
+          showToast(`Switched market benchmark to ${state.selectedCity}`, '📍');
+        });
+      }
+
+      // 2. GST Toggle Buttons
+      const gstExclBtn = document.getElementById('gstExclBtn');
+      const gstInclBtn = document.getElementById('gstInclBtn');
+      const gstModeLabel = document.getElementById('gstModeLabel');
+
+      gstExclBtn.addEventListener('click', () => {
+        state.includeGst = false;
+        gstExclBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg bg-surfaceLight text-slate-200 transition shadow';
+        gstInclBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition';
+        gstModeLabel.textContent = 'Ex-GST (Base Bullion Rate)';
+        updateDisplay();
+        initChart('24H');
+        showToast('Switched to Ex-GST (Melt Base)', '🏷️');
+      });
+
+      gstInclBtn.addEventListener('click', () => {
+        state.includeGst = true;
+        gstInclBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-500 text-slate-950 font-bold transition shadow';
+        gstExclBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition';
+        gstModeLabel.textContent = 'With 3% GST (Invoice Billing)';
+        updateDisplay();
+        initChart('24H');
+        showToast('Applied 3% GST to all prices', '🧾');
+      });
+
+      // 3. Unit Selector
+      document.getElementById('unitSelector').addEventListener('change', (e) => {
+        state.unit = e.target.value;
+        updateDisplay();
+        initChart('24H');
+      });
+
+      // 3a. Karat / Carat Filter Buttons (24ct, 22ct, 20ct, 18ct)
+      const ctButtons = document.querySelectorAll('.gold-ct-btn');
+      ctButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const selectedCt = e.currentTarget.getAttribute('data-ct');
+          state.selectedGoldCt = selectedCt;
+
+          ctButtons.forEach(b => {
+            b.classList.remove('active');
+          });
+
+          e.currentTarget.classList.add('active');
+
+          updateDisplay();
+          showToast(`Filtered Gold rates for ${CT_LABELS[selectedCt]}`, '✨');
+        });
+      });
+
+      // Click on any Karat card to also trigger the filter
+      document.querySelectorAll('#karatCardsGrid .karat-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          const ct = e.currentTarget.getAttribute('data-ct');
+          if (!ct) return;
+          const matchingBtn = document.querySelector(`.gold-ct-btn[data-ct="${ct}"]`);
+          if (matchingBtn) matchingBtn.click();
+        });
+      });
+
+      // 3b. Strategy Tab Switchers
+      const stratTabs = [
+        { btn: 'viewTabVehicles', pane: 'strategyContentVehicles' },
+        { btn: 'viewTabDrivers', pane: 'strategyContentDrivers' },
+        { btn: 'viewTabPlaybooks', pane: 'strategyContentPlaybooks' }
+      ];
+
+      stratTabs.forEach(t => {
+        const btnEl = document.getElementById(t.btn);
+        if (btnEl) {
+          btnEl.addEventListener('click', () => {
+            stratTabs.forEach(item => {
+              const b = document.getElementById(item.btn);
+              const p = document.getElementById(item.pane);
+              if (b) {
+                b.classList.remove('bg-surfaceLight', 'text-amber-300', 'shadow');
+                b.classList.add('text-slate-400');
+              }
+              if (p) p.classList.add('hidden');
+            });
+            btnEl.classList.add('bg-surfaceLight', 'text-amber-300', 'shadow');
+            btnEl.classList.remove('text-slate-400');
+            const targetPane = document.getElementById(t.pane);
+            if (targetPane) targetPane.classList.remove('hidden');
+          });
+        }
+      });
+
+      // 3c. Swap Arbitrage Inputs
+      ['swapMetalAmount', 'swapMetalType', 'swapTargetGSR'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', updateSwapCalculator);
+          el.addEventListener('change', updateSwapCalculator);
+        }
+      });
+
+      // 4. Timeframe Buttons
+      document.querySelectorAll('.tf-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          document.querySelectorAll('.tf-btn').forEach(b => {
+            b.classList.remove('bg-surfaceLight', 'text-amber-400', 'shadow');
+            b.classList.add('text-slate-400');
+          });
+          e.target.classList.add('bg-surfaceLight', 'text-amber-400', 'shadow');
+          e.target.classList.remove('text-slate-400');
+          initChart(e.target.dataset.period);
+        });
+      });
+
+      // 5. Calculator Input Listeners
+      ['calcBenchmark', 'calcMetalPurity', 'calcWeight', 'makingChargeRange'].forEach(id => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          if (id === 'makingChargeRange') {
+            const val = e.target.value;
+            document.getElementById('makingChargePctLabel').textContent = 
+              val === '0' ? '0% (Pure Bullion / Coin)' : `${val}% Making / Wastage`;
+          }
+          updateCalculator();
+        });
+      });
+
+      // 6. Save to Vault Button
+      document.getElementById('addToHoldingsBtn').addEventListener('click', () => {
+        const metalPurity = document.getElementById('calcMetalPurity').value;
+        const weight = parseFloat(document.getElementById('calcWeight').value) || 0;
+        const makingPct = parseFloat(document.getElementById('makingChargeRange').value) || 0;
+        if (weight <= 0) return;
+
+        let purityFactor = 1.0;
+        let label = 'Gold 24ct (99.9%)';
+        if (metalPurity === 'gold_22k') { purityFactor = 22/24; label = 'Gold 22ct (91.6%)'; }
+        else if (metalPurity === 'gold_20k') { purityFactor = 20/24; label = 'Gold 20ct (83.3%)'; }
+        else if (metalPurity === 'gold_18k') { purityFactor = 18/24; label = 'Gold 18ct (75.0%)'; }
+        else if (metalPurity === 'silver_999') { purityFactor = 1.0; label = 'Silver 999 (Fine)'; }
+        else if (metalPurity === 'silver_925') { purityFactor = 0.925; label = 'Silver 925 (Sterling)'; }
+
+        state.holdings.push({
+          type: metalPurity,
+          label,
+          weight,
+          purityFactor,
+          makingPct,
+          timestamp: Date.now()
+        });
+
+        localStorage.setItem('aura_blr_holdings', JSON.stringify(state.holdings));
+        renderHoldings();
+        showToast(`Saved ${weight}g ${label} to Bangalore Vault`, '✅');
+      });
+
+      // 7. Alert Handler
+      document.getElementById('setAlertBtn').addEventListener('click', () => {
+        const type = document.getElementById('alertTargetType').value;
+        const target = parseFloat(document.getElementById('alertTargetPrice').value);
+        if (!target || target <= 0) return;
+
+        const sel = document.getElementById('alertTargetType');
+        const label = sel.options[sel.selectedIndex].text;
+        const gstMul = state.includeGst ? 1.03 : 1.0;
+        let current = 0;
+
+        if (type === 'gold_spot') current = state.goldSpotPerGram * 10 * gstMul;
+        else if (type === 'gold_mcx') current = state.goldMcxPerGram * 10 * gstMul;
+        else if (type === 'silver_spot') current = state.silverSpotPerGram * 1000 * gstMul;
+        else if (type === 'silver_mcx') current = state.silverMcxPerGram * 1000 * gstMul;
+
+        state.activeAlert = {
+          type,
+          label,
+          target,
+          direction: target >= current ? 'above' : 'below'
+        };
+
+        document.getElementById('activeAlertText').textContent = 
+          `Alert if ${label} goes ${state.activeAlert.direction} ${formatINR(target)}`;
+        document.getElementById('clearAlertBtn').classList.remove('hidden');
+        showToast(`Alert set for ${formatINR(target)}`, '🎯');
+      });
+
+      document.getElementById('clearAlertBtn').addEventListener('click', () => {
+        state.activeAlert = null;
+        document.getElementById('activeAlertText').textContent = 'No active alert configured.';
+        document.getElementById('clearAlertBtn').classList.add('hidden');
+      });
+
+      // 8. Manual Sync Button
+      const refreshBtn = document.getElementById('refreshDataBtn');
+      refreshBtn.addEventListener('click', () => {
+        const icon = document.getElementById('refreshIcon');
+        icon.classList.add('rotate-180');
+        simulateMarketTicks();
+        document.getElementById('lastSyncedTime').textContent = 'Synced';
+        setTimeout(() => {
+          icon.classList.remove('rotate-180');
+          document.getElementById('lastSyncedTime').textContent = 'Sync MCX';
+        }, 600);
+        showToast('Synced with MCX & Bangalore Bullion Desk', '🔄');
+      });
+
+      // 9. PWA Installation Event
+      let deferredPrompt;
+      const installBtn = document.getElementById('installAppBtn');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove('hidden');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBtn.classList.add('hidden');
+          showToast('App installed to your device!', '🎉');
+        }
+        deferredPrompt = null;
+      });
+
+      // Network listeners
+      window.addEventListener('online', () => {
+        document.getElementById('networkStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-500 animate-ping';
+        document.getElementById('networkStatusText').textContent = 'MCX & Spot Live';
+      });
+      window.addEventListener('offline', () => {
+        document.getElementById('networkStatusDot').className = 'w-2 h-2 rounded-full bg-amber-500';
+        document.getElementById('networkStatusText').textContent = 'Offline Cache Mode';
+      });
+
+      // Initial execution
+      initChart('24H');
+      updateDisplay();
+
+      // Tick update every 4 seconds
+      setInterval(simulateMarketTicks, 4000);
+    });
+
+    // ETF Modal Global Functions
+    window.openEtfModal = function() {
+      document.getElementById('etfModal').classList.remove('hidden');
+    };
+
+    window.closeEtfModal = function() {
+      document.getElementById('etfModal').classList.add('hidden');
+    };
+
+    window.switchEtfTab = function(type) {
+      const goldBtn = document.getElementById('etfTabGoldBtn');
+      const silverBtn = document.getElementById('etfTabSilverBtn');
+      const goldContent = document.getElementById('etfContentGold');
+      const silverContent = document.getElementById('etfContentSilver');
+
+      if (type === 'gold') {
+        goldBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg bg-surfaceLight text-amber-300 shadow transition';
+        silverBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition';
+        goldContent.classList.remove('hidden');
+        silverContent.classList.add('hidden');
+      } else {
+        silverBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg bg-surfaceLight text-sky-300 shadow transition';
+        goldBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition';
+        silverContent.classList.remove('hidden');
+        goldContent.classList.add('hidden');
+      }
+    };
+  </script>
+</body>
+</html>

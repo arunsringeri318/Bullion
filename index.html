@@ -370,7 +370,7 @@
         </div>
         <div class="text-[10px] text-slate-400 font-medium flex items-center gap-1 mt-0.5 flex-wrap">
           <span id="networkStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
-          <span id="networkStatusText" class="truncate text-[10px]">MCX & Spot Live</span>
+          <span id="networkStatusText" class="truncate text-[10px]">IBJA Spot &amp; Futures Live</span>
           <span class="text-slate-600 hidden xs:inline">•</span>
           <span class="text-slate-400 font-mono text-[9px] sm:text-[10px] shrink-0" id="liveClockDisplay">--:--:-- IST</span>
         </div>
@@ -438,8 +438,8 @@
       <div class="flex items-center gap-2 flex-1 min-w-0">
         <span class="inline-block w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
         <span class="text-slate-300 min-w-0">
-          Showing <strong id="gstModeLabel" class="text-amber-300">Ex-GST (Base Bullion Rate)</strong> for Bengaluru.
-          <span class="text-slate-400 hidden sm:inline">Bullion & Jewellery in Karnataka attract 3% GST (1.5% CGST + 1.5% SGST).</span>
+          Showing <strong id="gstModeLabel" class="text-amber-300">Ex-GST (Base Bullion Rate)</strong> — national IBJA benchmark.
+          <span class="text-slate-400 hidden sm:inline">Spot: IBJA (ibjarates.com). Global benchmark: GoldAPI, or COMEX via Yahoo / TrackLivePrice when unavailable.</span>
         </span>
       </div>
       <span class="text-[11px] font-mono text-slate-400 bg-surfaceLight px-2 py-0.5 rounded border border-slate-700 shrink-0">
@@ -468,7 +468,7 @@
             </div>
           </div>
           <div id="goldChangeBadge" class="shrink-0 flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-            <span>+0.81%</span>
+            <span id="goldChangePct">+0.00%</span>
           </div>
         </div>
 
@@ -513,7 +513,7 @@
           <div class="border-t sm:border-t-0 sm:border-l border-slate-800 pt-2 sm:pt-0 sm:pl-3">
             <div class="flex items-center gap-1.5 text-[11px] text-sky-400 font-semibold mb-0.5">
               <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
-              MCX Gold Futures (Active)
+              <span id="goldBenchmarkLabel">Global Gold Spot</span>
             </div>
             <div id="goldMcxPrice" class="text-sm sm:text-base font-bold text-sky-400 dark:text-sky-300 font-mono truncate">₹--</div>
             <div class="text-[10px] text-slate-400 flex items-center justify-between flex-wrap gap-1">
@@ -573,7 +573,7 @@
             </div>
           </div>
           <div id="silverChangeBadge" class="shrink-0 flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30">
-            <span>-0.69%</span>
+            <span id="silverChangePct">0.00%</span>
           </div>
         </div>
 
@@ -591,7 +591,7 @@
           <div class="border-t sm:border-t-0 sm:border-l border-slate-800 pt-2 sm:pt-0 sm:pl-3">
             <div class="flex items-center gap-1.5 text-[11px] text-sky-400 font-semibold mb-0.5">
               <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
-              MCX Silver Futures (1kg)
+              <span id="silverBenchmarkLabel">Global Silver Spot</span>
             </div>
             <div id="silverMcxPrice" class="text-sm sm:text-base font-bold text-sky-400 dark:text-sky-300 font-mono truncate">₹--</div>
             <div class="text-[10px] text-slate-400 flex items-center justify-between flex-wrap gap-1">
@@ -659,7 +659,7 @@
       <div class="flex items-center gap-2 self-end md:self-center shrink-0">
         <button id="refreshDataBtn" class="flex items-center gap-1.5 text-xs font-medium bg-surface hover:bg-surfaceLight border border-slate-700 text-slate-200 px-3 py-1.5 rounded-xl transition active:scale-95">
           <svg id="refreshIcon" class="w-3.5 h-3.5 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          <span id="lastSyncedTime">Sync MCX</span>
+          <span id="lastSyncedTime">Sync Prices</span>
         </button>
       </div>
     </div>
@@ -1534,7 +1534,23 @@
       document.getElementById('silverUnitSub').textContent = `/ ${unitLabel}`;
       document.getElementById('goldCtBadge').textContent = CT_LABELS[state.selectedGoldCt];
 
-      // Comparison Boxes (Spot vs MCX)
+      // Change badges reflect real IBJA session-over-session percentage changes
+      [['gold', state.goldChange, 'goldChangeBadge', 'goldChangePct'],
+       ['silver', state.silverChange, 'silverChangeBadge', 'silverChangePct']].forEach(([metal, chg, badgeId, pctId]) => {
+        if (!isFinite(chg)) return;
+        const pctEl = document.getElementById(pctId);
+        const badgeEl = document.getElementById(badgeId);
+        if (pctEl) pctEl.textContent = `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`;
+        if (badgeEl) {
+          badgeEl.className = `shrink-0 flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border ${
+            chg >= 0
+              ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+              : 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+          }`;
+        }
+      });
+
+      // Comparison Boxes (Spot vs Futures)
       document.getElementById('goldRetailSpot').textContent = formatINR(goldSpotUnit);
       document.getElementById('goldRetailSub').textContent = state.includeGst ? 'Incl. 3% GST' : 'Ex-GST Base';
       document.getElementById('goldRetailBenchmarkLabel').textContent = `Bengaluru Retail (${CT_LABELS[state.selectedGoldCt]})`;
@@ -1702,7 +1718,8 @@
       document.getElementById('swapTargetOutcomeSub').textContent = targetOutcomeSub;
     }
     let chartInstance = null;
-    const historyData = {
+    let activeChartPeriod = '24H';
+    let historyData = {
       '24H': {
         labels: ['09:00', '11:30', '14:00', '17:00', '19:30', '21:30', 'Now'],
         goldSpot: [15380, 15410, 15390, 15430, 15445, 15458, 15458],
@@ -1757,7 +1774,7 @@
               pointRadius: 3
             },
             {
-              label: `MCX Gold Futures (${UNIT_LABELS[state.unit]})`,
+              label: `Global Gold Benchmark (INR/g, ${UNIT_LABELS[state.unit]})`,
               data: data.goldMcx.map(val => Math.round(val * factor * gstMultiplier)),
               borderColor: '#38bdf8',
               backgroundColor: isDark ? 'rgba(56, 189, 248, 0.04)' : 'rgba(56, 189, 248, 0.12)',
@@ -1918,23 +1935,258 @@
       }
     }
 
-    // Realistic MCX & Bengaluru Spot Tick Simulator
-    function simulateMarketTicks() {
-      // Small INR increments per gram (±₹2 to ₹8 for Gold, ±₹0.20 to ₹0.80 for Silver)
-      const goldShift = (Math.random() - 0.49) * 4.5;
-      const silverShift = (Math.random() - 0.49) * 0.4;
+    // ===== Real market data: IBJA benchmark (spot) + MCX futures =====
+    const GRAMS_PER_TROY_OUNCE = 31.1034768;
 
-      state.goldSpotPerGram = Math.max(14000, state.goldSpotPerGram + goldShift);
-      state.goldMcxPerGram = Math.max(13900, state.goldMcxPerGram + goldShift * 0.95);
+    async function fetchJson(url, opts) {
+      const res = await fetch(url, opts || { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+      return res.json();
+    }
 
-      state.silverSpotPerGram = Math.max(200, state.silverSpotPerGram + silverShift);
-      state.silverMcxPerGram = Math.max(198, state.silverMcxPerGram + silverShift * 0.98);
+    async function fetchUsdInr() {
+      const j = await fetchJson('https://open.er-api.com/v6/latest/USDINR');
+      if (j && typeof j.rates === 'object' && typeof j.rates.INR === 'number') return j.rates.INR;
+      if (j && j.result && typeof j.result.rates === 'object') return j.result.rates.INR || null;
+      return null;
+    }
 
-      // High / Low track
-      if (state.goldSpotPerGram > state.goldDayHighGram) state.goldDayHighGram = state.goldSpotPerGram;
-      if (state.goldSpotPerGram < state.goldDayLowGram) state.goldDayLowGram = state.goldSpotPerGram;
+    async function fetchBullionSeries() {
+      // IBJA benchmark: gold 999 (24K) and silver 999, per gram, with session history.
+      const hist = await fetchJson('https://api.dharun.dev/v1/bullion/history?days=5');
+      const goldRows = (hist && hist.data && hist.data.rates ? hist.data.rates : [])
+        .filter(r => typeof r.perGram === 'number').map(r => ({ date: r.date, perGram: r.perGram }));
+      const silHist = await fetchJson('https://api.dharun.dev/v1/bullion/history?metal=silver&purity=999&days=5');
+      const silverRows = (silHist && silHist.data && silHist.data.rates ? silHist.data.rates : [])
+        .filter(r => typeof r.perGram === 'number').map(r => ({ date: r.date, perGram: r.perGram }));
 
-      updateDisplay();
+      // Latest published sessions (source: IBJA / ibjarates.com)
+      const latest = await fetchJson('https://api.dharun.dev/v1/bullion');
+      let goldPerGram = null;
+      let silverPerGram = null;
+      for (const r of (latest && latest.data && latest.data.rates ? latest.data.rates : [])) {
+        if (r.metal === 'gold' && r.purity === '999' && typeof r.perGram === 'number') goldPerGram = r.perGram;
+        else if (r.metal === 'silver' && typeof r.perGram === 'number') silverPerGram = r.perGram;
+      }
+      if (goldPerGram == null || silverPerGram == null) throw new Error('Bullion latest incomplete');
+
+      function statsFor(rows) {
+        if (!rows || !rows.length) return { changePct: 0, high: null, low: null };
+        const dates = [];
+        for (const r of rows) if (!dates.includes(r.date)) dates.push(r.date);
+        const lastDate = dates[dates.length - 1];
+        const dayRows = rows.filter(r => r.date === lastDate);
+        const prevDate = dates[dates.length - 2];
+        const prevRows = prevDate ? rows.filter(r => r.date === prevDate) : [];
+        const latestRow = dayRows[dayRows.length - 1];
+        const prevRow = prevRows[prevRows.length - 1];
+        let changePct = 0;
+        if (latestRow && prevRow && prevRow.perGram) changePct = ((latestRow.perGram - prevRow.perGram) / prevRow.perGram) * 100;
+        return {
+          changePct,
+          high: dayRows.length ? Math.max.apply(null, dayRows.map(r => r.perGram)) : null,
+          low: dayRows.length ? Math.min.apply(null, dayRows.map(r => r.perGram)) : null
+        };
+      }
+      const gStat = statsFor(goldRows);
+      const sStat = statsFor(silverRows);
+      return {
+        goldRows: goldRows,
+        silverRows: silverRows,
+        goldPerGram: goldPerGram,
+        silverPerGram: silverPerGram,
+        goldChange: gStat.changePct || 0,
+        silverChange: sStat.changePct || 0,
+        goldDayHighGram: gStat.high != null ? gStat.high : goldPerGram,
+        goldDayLowGram: gStat.low != null ? gStat.low : goldPerGram,
+        silverDayHighGram: sStat.high != null ? sStat.high : silverPerGram,
+        silverDayLowGram: sStat.low != null ? sStat.low : silverPerGram
+      };
+    }
+
+    const GOLDAPI_KEY = 'goldapi-6ae2db46506f0420d89a27bfe5f24c2b-io';
+    const GOLDAPI_CACHE_KEY = 'aura_blr_goldapi';
+    const GOLDAPI_TTL_MS = 15 * 60 * 1000; // keyless-tier quota is small: reuse a quote for 15 min
+
+    async function fetchGoldApi() {
+      // Direct INR spot quotes per gram, with published karat rates.
+      try {
+        const cached = JSON.parse(localStorage.getItem(GOLDAPI_CACHE_KEY) || 'null');
+        if (cached && typeof cached.goldPerGram === 'number' && typeof cached.silverPerGram === 'number' &&
+            Date.now() - cached.updated < GOLDAPI_TTL_MS) {
+          return { goldPerGram: cached.goldPerGram, silverPerGram: cached.silverPerGram };
+        }
+      } catch (e) { /* ignore malformed cache */ }
+
+      const headers = { 'x-access-token': GOLDAPI_KEY, 'Content-Type': 'application/json' };
+      const [gold, silver] = await Promise.all([
+        fetchJson('https://www.goldapi.io/api/XAU/INR', { headers }),
+        fetchJson('https://www.goldapi.io/api/XAG/INR', { headers })
+      ]);
+      const goldPerGram = gold && gold.price_gram_24k;
+      const silverPerGram = silver && silver.price_gram_24k;
+      if (typeof goldPerGram !== 'number' || typeof silverPerGram !== 'number') throw new Error('GoldAPI incomplete');
+      try {
+        localStorage.setItem(GOLDAPI_CACHE_KEY, JSON.stringify({ goldPerGram, silverPerGram, updated: Date.now() }));
+      } catch (e) { /* storage unavailable */ }
+      return { goldPerGram, silverPerGram };
+    }
+
+    async function fetchGlobalBenchmark() {
+      // GoldAPI is primary; COMEX futures via Yahoo / TrackLivePrice are the fallback.
+      try {
+        const g = await fetchGoldApi();
+        return { gold: [g.goldPerGram], silver: [g.silverPerGram], source: 'GoldAPI' };
+      } catch (e) { console.warn('GoldAPI failed, using futures fallback', e); }
+
+      // GC=F / SI=F are quoted in USD per troy ounce, converted to INR per gram.
+      // Yahoo Finance is primary; TrackLivePrice's stored Yahoo closes are the fallback.
+      const usdInr = await fetchUsdInr().catch(() => null);
+      const toPerGram = usdInr ? p => (p * usdInr) / GRAMS_PER_TROY_OUNCE : null;
+      const out = { gold: [], silver: [], source: 'COMEX' };
+      const specs = [
+        { sym: 'GC=F', key: 'gold', fb: 'gold' },
+        { sym: 'SI=F', key: 'silver', fb: 'silver' }
+      ];
+      for (const spec of specs) {
+        let prices = null;
+        try {
+          const j = await fetchJson(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(spec.sym)}?range=5d&interval=1d`);
+          const r = j && j.chart && j.chart.result && j.chart.result[0];
+          if (r) {
+            const q = r.indicators && r.indicators.quote && r.indicators.quote[0];
+            const arr = q ? (q.regularMarketPrice || q.close) : null;
+            if (arr && arr.length) prices = arr.filter(v => typeof v === 'number');
+          }
+        } catch (e) { /* fall through to fallback */ }
+        if (!prices || !prices.length) {
+          try {
+            const j = await fetchJson(`https://trackliveprice.com/api/world/${spec.fb}.json`);
+            if (j && j.rows) prices = j.rows.map(r => r.close);
+          } catch (e) { /* ignore */ }
+        }
+        if (prices && prices.length) {
+          for (const p of prices) {
+            if (toPerGram && isFinite(p)) out[spec.key].push(toPerGram(p));
+          }
+        }
+      }
+      return out;
+    }
+
+    function applyBullionData(d) {
+      state.goldSpotPerGram = d.goldPerGram;
+      state.silverSpotPerGram = d.silverPerGram;
+      state.goldChange = d.goldChange;
+      state.silverChange = d.silverChange;
+      state.goldDayHighGram = d.goldDayHighGram;
+      state.goldDayLowGram = d.goldDayLowGram;
+      state.silverDayHighGram = d.silverDayHighGram;
+      state.silverDayLowGram = d.silverDayLowGram;
+    }
+
+    function applyMcxData(d) {
+      if (d && d.gold && d.gold.length) state.goldMcxPerGram = d.gold[d.gold.length - 1];
+      if (d && d.silver && d.silver.length) state.silverMcxPerGram = d.silver[d.silver.length - 1];
+      const isGoldApi = d && d.source === 'GoldAPI';
+      const goldLbl = document.getElementById('goldBenchmarkLabel');
+      const silverLbl = document.getElementById('silverBenchmarkLabel');
+      if (goldLbl) goldLbl.textContent = isGoldApi ? 'Global Gold Spot (GoldAPI)' : 'Global Gold (COMEX eq.)';
+      if (silverLbl) silverLbl.textContent = isGoldApi ? 'Global Silver Spot (GoldAPI)' : 'Global Silver (COMEX eq.)';
+    }
+
+    const PRICE_CACHE_KEY = 'aura_blr_prices';
+    function savePriceCache() {
+      try {
+        localStorage.setItem(PRICE_CACHE_KEY, JSON.stringify({
+          goldSpotPerGram: state.goldSpotPerGram,
+          goldMcxPerGram: state.goldMcxPerGram,
+          silverSpotPerGram: state.silverSpotPerGram,
+          silverMcxPerGram: state.silverMcxPerGram,
+          goldDayHighGram: state.goldDayHighGram,
+          goldDayLowGram: state.goldDayLowGram,
+          silverDayHighGram: state.silverDayHighGram,
+          silverDayLowGram: state.silverDayLowGram,
+          updated: new Date().toISOString()
+        }));
+      } catch (e) { /* storage unavailable */ }
+    }
+
+    function restorePriceCache() {
+      try {
+        const raw = localStorage.getItem(PRICE_CACHE_KEY);
+        if (!raw) return false;
+        const c = JSON.parse(raw);
+        if (typeof c.goldSpotPerGram === 'number' && typeof c.silverSpotPerGram === 'number') {
+          state.goldSpotPerGram = c.goldSpotPerGram;
+          if (typeof c.goldMcxPerGram === 'number') state.goldMcxPerGram = c.goldMcxPerGram;
+          state.silverSpotPerGram = c.silverSpotPerGram;
+          if (typeof c.silverMcxPerGram === 'number') state.silverMcxPerGram = c.silverMcxPerGram;
+          if (typeof c.goldDayHighGram === 'number') state.goldDayHighGram = c.goldDayHighGram;
+          if (typeof c.goldDayLowGram === 'number') state.goldDayLowGram = c.goldDayLowGram;
+          if (typeof c.silverDayHighGram === 'number') state.silverDayHighGram = c.silverDayHighGram;
+          if (typeof c.silverDayLowGram === 'number') state.silverDayLowGram = c.silverDayLowGram;
+          return true;
+        }
+      } catch (e) { /* ignore */ }
+      return false;
+    }
+
+    function buildHistoryData(bullion, mcx) {
+      const gold = bullion ? bullion.goldRows.map(r => r.perGram) : [];
+      const silver = bullion ? bullion.silverRows.map(r => r.perGram) : [];
+      const goldMcx = mcx ? mcx.gold : [];
+      const lastN = (arr, n) => arr.slice(-n);
+      const dates = bullion ? bullion.goldRows.map(r => r.date) : [];
+      return {
+        '24H': {
+          labels: ['09:00', '11:30', '14:00', '17:00', '19:30', '21:30', 'Now'],
+          goldSpot: lastN(gold, 7),
+          goldMcx: lastN(goldMcx, 7),
+          silverSpot: lastN(silver, 7)
+        },
+        '7D': {
+          labels: dates.slice(-7),
+          goldSpot: lastN(gold, 7),
+          goldMcx: lastN(goldMcx, 7),
+          silverSpot: lastN(silver, 7)
+        },
+        '1M': {
+          labels: dates.slice(-4),
+          goldSpot: lastN(gold, 4),
+          goldMcx: lastN(goldMcx, 4),
+          silverSpot: lastN(silver, 4)
+        },
+        '1Y': {
+          labels: dates.slice(-5),
+          goldSpot: lastN(gold, 5),
+          goldMcx: lastN(goldMcx, 5),
+          silverSpot: lastN(silver, 5)
+        }
+      };
+    }
+
+    async function fetchPrices() {
+      let bullion = null;
+      let mcx = null;
+      try { bullion = await fetchBullionSeries(); } catch (e) { console.warn('Bullion fetch failed', e); }
+      try { mcx = await fetchGlobalBenchmark(); } catch (e) { console.warn('Global benchmark fetch failed', e); }
+      if (bullion) applyBullionData(bullion);
+      if (mcx) applyMcxData(mcx);
+      const gotData = !!(bullion || mcx);
+      if (gotData) {
+        savePriceCache();
+        updateDisplay();
+        updateSwapCalculator();
+        renderHoldings();
+        if (bullion) historyData = buildHistoryData(bullion, mcx);
+        const chartCanvas = document.getElementById('metalHistoryChart');
+        if (chartCanvas) initChart(activeChartPeriod || '24H');
+      }
+      const syncEl = document.getElementById('lastSyncedTime');
+      if (syncEl) syncEl.textContent = gotData
+        ? 'Synced ' + new Date().toLocaleTimeString('en-IN', { hour12: false })
+        : 'Offline — cached';
     }
 
     // Update real-time clock in Indian Standard Time (IST)
@@ -2043,13 +2295,9 @@
           state.association = assocs[state.selectedCity] || 'Indian Bullion Market';
           document.getElementById('bullionAssociationLabel').textContent = state.association;
 
-          // Minor city-specific spot spread simulation (±₹10 to ₹50 / 10g)
-          const citySpreads = { 'Mumbai': 12, 'Delhi': -8, 'Chennai': 18, 'Hyderabad': 5, 'Ahmedabad': -15, 'Kolkata': 22, 'Pune': 8, 'Jaipur': -10, 'Surat': 14, 'Bengaluru': 0 };
-          const spreadPerGram = (citySpreads[state.selectedCity] || 0) / 10;
-          state.goldSpotPerGram = 15458.00 + spreadPerGram;
-          
-          updateDisplay();
-          showToast(`Switched market benchmark to ${state.selectedCity}`, '📍');
+          // IBJA publishes national benchmark rates, not per-city spot rates.
+          // The selector only switches the local association label; prices stay national.
+          showToast(`Switched association to ${state.selectedCity} (national IBJA rates)`, '📍');
         });
       }
 
@@ -2159,7 +2407,8 @@
           });
           e.target.classList.add('bg-surfaceLight', 'text-amber-400', 'shadow');
           e.target.classList.remove('text-slate-400');
-          initChart(e.target.dataset.period);
+          activeChartPeriod = e.target.dataset.period;
+          initChart(activeChartPeriod);
         });
       });
 
@@ -2242,15 +2491,8 @@
       // 8. Manual Sync Button
       const refreshBtn = document.getElementById('refreshDataBtn');
       refreshBtn.addEventListener('click', () => {
-        const icon = document.getElementById('refreshIcon');
-        icon.classList.add('rotate-180');
-        simulateMarketTicks();
-        document.getElementById('lastSyncedTime').textContent = 'Synced';
-        setTimeout(() => {
-          icon.classList.remove('rotate-180');
-          document.getElementById('lastSyncedTime').textContent = 'Sync MCX';
-        }, 600);
-        showToast('Synced with MCX & Bangalore Bullion Desk', '🔄');
+        fetchPrices().then(() => showToast('Synced with IBJA & MCX', '🔄'))
+          .catch(() => showToast('Sync failed — showing cached prices', '⚠️'));
       });
 
       // 9. PWA Installation Event
@@ -2276,7 +2518,7 @@
       // Network listeners
       window.addEventListener('online', () => {
         document.getElementById('networkStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-500 animate-ping';
-        document.getElementById('networkStatusText').textContent = 'MCX & Spot Live';
+        document.getElementById('networkStatusText').textContent = 'IBJA Spot & Futures Live';
       });
       window.addEventListener('offline', () => {
         document.getElementById('networkStatusDot').className = 'w-2 h-2 rounded-full bg-amber-500';
@@ -2284,11 +2526,13 @@
       });
 
       // Initial execution
+      restorePriceCache();
       initChart('24H');
       updateDisplay();
 
-      // Tick update every 4 seconds
-      setInterval(simulateMarketTicks, 4000);
+      // Live prices from IBJA (spot) and MCX (futures), refreshed every 60 seconds
+      fetchPrices();
+      setInterval(fetchPrices, 60000);
     });
 
     // ETF Modal Global Functions
