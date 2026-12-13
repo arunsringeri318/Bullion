@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="AuraBullion Bengaluru" />
-  <title>AuraBullion — Bengaluru Spot & MCX Gold/Silver Tracker</title>
+  <meta name="apple-mobile-web-app-title" content="AuraBullion India" />
+  <title>AuraBullion — India Spot (IBJA) Gold/Silver Tracker</title>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -353,19 +353,6 @@
           <span id="brandTitle" class="font-extrabold text-sm sm:text-base tracking-tight bg-gradient-to-r from-amber-400 via-yellow-200 to-slate-200 bg-clip-text text-transparent shrink-0">
             AuraBullion
           </span>
-          <!-- All Major Indian Cities Selector -->
-          <select id="citySelector" class="max-w-[125px] sm:max-w-none bg-surface border border-slate-700/80 hover:border-slate-600 text-[11px] sm:text-xs text-amber-500 dark:text-amber-300 font-bold rounded-md px-1.5 sm:px-2 py-0.5 focus:outline-none focus:ring-1 focus:ring-amber-400 cursor-pointer transition truncate">
-            <option value="Bengaluru" selected>📍 Bengaluru</option>
-            <option value="Mumbai">📍 Mumbai (IBJA)</option>
-            <option value="Delhi">📍 Delhi</option>
-            <option value="Chennai">📍 Chennai</option>
-            <option value="Hyderabad">📍 Hyderabad</option>
-            <option value="Ahmedabad">📍 Ahmedabad</option>
-            <option value="Kolkata">📍 Kolkata</option>
-            <option value="Pune">📍 Pune</option>
-            <option value="Jaipur">📍 Jaipur</option>
-            <option value="Surat">📍 Surat</option>
-          </select>
           <span id="pwaBadge" class="hidden text-[9px] font-semibold uppercase px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">PWA</span>
         </div>
         <div class="text-[10px] text-slate-400 font-medium flex items-center gap-1 mt-0.5 flex-wrap">
@@ -447,7 +434,7 @@
       </span>
     </div>
 
-    <!-- PRIMARY RATES: GOLD & SILVER (Bengaluru Spot vs MCX Futures) -->
+    <!-- PRIMARY RATES: GOLD & SILVER (India IBJA Spot vs Global Benchmark) -->
     <div id="section-rates" class="grid grid-cols-1 md:grid-cols-2 gap-5 scroll-mt-20">
       
       <!-- GOLD DUAL CARD -->
@@ -459,7 +446,7 @@
           <div class="space-y-1 min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse-glow shrink-0"></span>
-              <span class="text-xs font-bold uppercase tracking-wider text-amber-500 dark:text-amber-400/90 truncate">Gold • Bengaluru Spot & MCX</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-500 dark:text-amber-400/90 truncate">Gold • India Spot (IBJA) &amp; Global</span>
             </div>
             <div class="flex items-baseline gap-2 flex-wrap">
               <h2 id="goldSpotDisplay" class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white font-mono break-all sm:break-normal">₹--</h2>
@@ -499,12 +486,12 @@
           </div>
         </div>
 
-        <!-- MCX vs Spot Comparison Strip with flex-wrap -->
+        <!-- Global Benchmark vs Spot Comparison Strip -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-surface/80 rounded-xl p-3 border border-slate-800">
           <div>
             <div class="flex items-center gap-1.5 text-[11px] text-slate-400 font-semibold mb-0.5">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
-              <span id="goldRetailBenchmarkLabel">Bengaluru Retail (24ct)</span>
+              <span id="goldRetailBenchmarkLabel">IBJA India 24K Spot</span>
             </div>
             <div id="goldRetailSpot" class="text-sm sm:text-base font-bold text-amber-500 dark:text-amber-300 font-mono truncate">₹--</div>
             <div class="text-[10px] text-slate-500" id="goldRetailSub">Ex-GST Base</div>
@@ -523,10 +510,10 @@
           </div>
         </div>
 
-        <!-- Bengaluru Karat Breakdown: 2 cols on mobile, 4 cols on tablet/desktop for 24ct, 22ct, 20ct, 18ct -->
+        <!-- India Karat Breakdown: 2 cols on mobile, 4 cols on tablet/desktop for 24ct, 22ct, 20ct, 18ct -->
         <div class="pt-2 border-t border-slate-800/80">
           <div class="text-[11px] font-semibold text-slate-400 mb-2 flex items-center justify-between flex-wrap gap-1">
-            <span>Bengaluru Jewellers Karat Rates:</span>
+            <span>India Jewellers Karat Rates (IBJA):</span>
             <span id="karatGstNote" class="text-[10px] text-amber-500 dark:text-amber-400/80 shrink-0">Ex-GST</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center" id="karatCardsGrid">
@@ -565,7 +552,7 @@
           <div class="space-y-1 min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-300 animate-pulse-glow shrink-0"></span>
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-300/90 truncate">Silver • Bengaluru Spot & MCX</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300/90 truncate">Silver • India Spot (IBJA) &amp; Global</span>
             </div>
             <div class="flex items-baseline gap-2 flex-wrap">
               <h2 id="silverSpotDisplay" class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white font-mono break-all sm:break-normal">₹--</h2>
@@ -577,12 +564,12 @@
           </div>
         </div>
 
-        <!-- MCX vs Spot Comparison Strip with flex-wrap -->
+        <!-- Global Benchmark vs Spot Comparison Strip -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-surface/80 rounded-xl p-3 border border-slate-800">
           <div>
             <div class="flex items-center gap-1.5 text-[11px] text-slate-400 font-semibold mb-0.5">
               <span class="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0"></span>
-              Bengaluru Retail (999)
+              IBJA India Spot (999)
             </div>
             <div id="silverRetailSpot" class="text-sm sm:text-base font-bold text-slate-200 font-mono truncate">₹--</div>
             <div class="text-[10px] text-slate-500" id="silverRetailSub">Ex-GST Base</div>
@@ -604,7 +591,7 @@
         <!-- Silver Purities Breakdown (999, 925 Sterling, 900 Coin) -->
         <div class="pt-2 border-t border-slate-800/80">
           <div class="text-[11px] font-semibold text-slate-400 mb-2 flex items-center justify-between flex-wrap gap-1">
-            <span>Bengaluru Silver Purity Rates:</span>
+            <span>India Silver Purity Rates (derived from 999):</span>
             <span id="silverGstNote" class="text-[10px] text-slate-300 shrink-0">Ex-GST</span>
           </div>
           <div class="grid grid-cols-3 gap-2 text-center">
@@ -631,7 +618,7 @@
       </div>
     </div>
 
-    <!-- Gold / Silver Ratio & MCX Trading Session Ribbon -->
+    <!-- Gold / Silver Ratio & IBJA Session Ribbon -->
     <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-3 w-full md:w-auto">
         <div class="h-10 w-10 rounded-xl bg-surface flex items-center justify-center border border-slate-700 text-amber-400 font-mono font-bold text-sm shrink-0">
@@ -648,8 +635,8 @@
 
       <div class="flex-1 w-full max-w-md">
         <div class="flex justify-between text-[11px] text-slate-400 mb-1 flex-wrap gap-1">
-          <span>MCX Session: <strong class="text-emerald-400">Evening Active (until 11:30 PM)</strong></span>
-          <span id="bullionAssociationLabel" class="font-medium text-amber-500 dark:text-amber-300">Bangalore Bullion Assn</span>
+          <span>IBJA Sessions: <strong class="text-emerald-400">AM / PM (national benchmark)</strong></span>
+          <span class="font-medium text-amber-500 dark:text-amber-300">IBJA Benchmark</span>
         </div>
         <div class="h-2 w-full bg-slate-800 rounded-full overflow-hidden relative">
           <div id="ratioProgressBar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-700" style="width: 60%;"></div>
@@ -718,7 +705,7 @@
             <span class="text-[10px] text-slate-400 font-mono">Spot ₹ Basis</span>
           </div>
           <p class="text-[11px] text-slate-400 leading-normal">
-            Calculate physical metal conversion using Bengaluru spot prices. When the GSR expands or contracts, investors rotate bullion to maximize ounces.
+            Calculate physical metal conversion using India IBJA spot prices. When the GSR expands or contracts, investors rotate bullion to maximize ounces.
           </p>
 
           <div>
@@ -810,7 +797,7 @@
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">Tangible</span>
               </div>
               <p class="text-xs text-slate-300 leading-relaxed">
-                Purchasing 24K (999) minted bars or coins from Bangalore Bullion Association registered dealers or MMTC-PAMP.
+                Purchasing 24K (999) minted bars or coins from BIS-hallmarked dealers or MMTC-PAMP.
               </p>
               <ul class="mt-3 space-y-1.5 text-[11px] text-slate-400">
                 <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span> Zero counterparty risk; BIS Hallmark HUID authenticity.</li>
@@ -847,17 +834,17 @@
             </div>
           </div>
 
-          <!-- Sovereign Gold Bonds & MCX -->
+          <!-- Sovereign Gold Bonds & Global Futures -->
           <div class="bg-surface/70 rounded-xl p-4 border border-slate-800 flex flex-col justify-between space-y-3">
             <div>
               <div class="flex items-center justify-between mb-2">
                 <span class="font-bold text-sm text-emerald-300 flex items-center gap-1.5">
-                  <span>🏛️</span> SGB (Secondary) & MCX
+                  <span>🏛️</span> SGB (Secondary) & Global Futures
                 </span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Max Efficiency</span>
               </div>
               <p class="text-xs text-slate-300 leading-relaxed">
-                Existing SGB tranches trading at discounts on secondary exchanges, alongside MCX futures for active hedging.
+                Existing SGB tranches trading at discounts on secondary exchanges, alongside global futures for active hedging.
               </p>
               <ul class="mt-3 space-y-1.5 text-[11px] text-slate-400">
                 <li class="flex items-start gap-1.5"><span class="text-emerald-400 font-bold">✓</span> 2.50% p.a. semi-annual interest payout on original face value (SGB).</li>
@@ -917,7 +904,7 @@
           <div class="bg-surface/70 rounded-xl p-4 border border-slate-800 space-y-2.5">
             <div class="flex items-center gap-2">
               <span class="text-yellow-400 text-sm font-bold">🪔</span>
-              <h4 class="text-sm font-bold text-slate-100">Regional Seasonality: Bengaluru & Rural Karnataka</h4>
+              <h4 class="text-sm font-bold text-slate-100">Regional Seasonality: Karnataka & Rural India</h4>
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">
               Domestic physical premiums peak during **Akshaya Tritiya (April/May)**, **Ugadi**, and the **Diwali/Dhanteras** festive stretch. In agrarian belts (Mandya, Hassan, Tumakuru), post-monsoon harvest cash flows directly trigger 22K jewellery and bullion buying.
@@ -976,7 +963,7 @@
             <div class="text-[11px] text-slate-400 pt-2 border-t border-slate-800 space-y-1">
               <div>• When GSR &gt; 75: Rotate 70% of bullion into Silver</div>
               <div>• When GSR &lt; 55: Switch capital back to 24K Gold</div>
-              <div>• Executed via low-impact ETFs or MCX contracts</div>
+              <div>• Executed via low-impact ETFs or global futures contracts</div>
             </div>
           </div>
         </div>
@@ -989,7 +976,7 @@
         <div>
           <h3 class="text-base font-bold text-white flex items-center gap-2">
             Historical Price Performance (INR ₹)
-            <span class="text-xs font-normal text-slate-400">(Bengaluru Spot vs MCX)</span>
+            <span class="text-xs font-normal text-slate-400">(IBJA Spot vs Global)</span>
           </h3>
           <p class="text-xs text-slate-400">Track 24K Gold & Silver trajectory across Indian trading sessions</p>
         </div>
@@ -1008,14 +995,14 @@
       </div>
     </div>
 
-    <!-- Bangalore Jeweller & Bullion Billing Calculator -->
+    <!-- Jeweller & Bullion Billing Calculator -->
     <div id="section-calculator" class="grid grid-cols-1 lg:grid-cols-3 gap-5 scroll-mt-20">
       
       <!-- Calculator Form -->
       <div class="lg:col-span-2 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-bold text-white flex items-center gap-2">
-            <span>🧾</span> Bangalore Jewellery & Bullion Bill Estimator
+            <span>🧾</span> India Jewellery & Bullion Bill Estimator
           </h3>
           <span class="text-xs text-slate-400 font-mono">3% GST Compliant</span>
         </div>
@@ -1025,8 +1012,8 @@
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1.5">Price Reference</label>
             <select id="calcBenchmark" class="w-full bg-surface border border-slate-700 text-sm text-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500/50 outline-none">
-              <option value="spot">Bengaluru Retail Spot</option>
-              <option value="mcx">MCX Futures Contract</option>
+              <option value="spot">IBJA India Spot</option>
+              <option value="mcx">Global Benchmark (GoldAPI)</option>
             </select>
           </div>
 
@@ -1088,7 +1075,7 @@
               10g 22K (916) Jewellery Rate
             </div>
             <button id="addToHoldingsBtn" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl transition shadow active:scale-95 flex items-center justify-center gap-1.5">
-              <span>+ Save to Bengaluru Vault</span>
+              <span>+ Save to Vault</span>
             </button>
           </div>
         </div>
@@ -1124,21 +1111,21 @@
       <div class="glass-card rounded-2xl p-5 space-y-3">
         <div class="flex items-center justify-between">
           <h4 class="text-sm font-bold text-white flex items-center gap-2">
-            <span>🔔</span> Bangalore / MCX Price Alert
+            <span>🔔</span> India / Global Price Alert
           </h4>
           <span class="text-[10px] text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">₹ INR Alert</span>
         </div>
-        <p class="text-xs text-slate-400">Get a notification banner when Bangalore Spot or MCX breaches your price target in ₹.</p>
+        <p class="text-xs text-slate-400">Get a notification banner when IBJA India spot or the global benchmark breaches your price target in ₹.</p>
 
         <div class="space-y-3 pt-1">
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
             <div class="sm:col-span-6">
               <label for="alertTargetType" class="block text-[11px] text-slate-400 font-medium mb-1">Target Benchmark</label>
               <select id="alertTargetType" class="w-full bg-surface border border-slate-700 text-xs rounded-xl px-3 py-2.5 text-slate-200 outline-none focus:ring-1 focus:ring-amber-400 truncate">
-                <option value="gold_spot">Bangalore Gold 24K (/10g)</option>
-                <option value="gold_mcx">MCX Gold (/10g)</option>
-                <option value="silver_spot">Bangalore Silver (/1kg)</option>
-                <option value="silver_mcx">MCX Silver (/1kg)</option>
+                <option value="gold_spot">IBJA Gold 24K (/10g)</option>
+                <option value="gold_mcx">Global Gold (/10g)</option>
+                <option value="silver_spot">IBJA Silver (/1kg)</option>
+                <option value="silver_mcx">Global Silver (/1kg)</option>
               </select>
             </div>
             <div class="sm:col-span-4">
@@ -1167,12 +1154,12 @@
         <div>
           <div class="flex items-center justify-between">
             <h4 class="text-sm font-bold text-white flex items-center gap-2">
-              <span>🏛️</span> Karnataka Market Benchmarks
+              <span>🏛️</span> India Market Benchmarks
             </h4>
-            <span class="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">BIS 916 & MCX</span>
+            <span class="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">BIS 916 & IBJA</span>
           </div>
           <p class="text-xs text-slate-400 mt-2">
-            Spot prices reflect standard Bangalore Bullion Association wholesale references. MCX rates reflect front-month commodity futures quotes. Both can be toggled with mandatory 3% GST.
+            Spot prices reflect the IBJA national benchmark (ibjarates.com). Global benchmark rates come from GoldAPI, or COMEX via Yahoo/TrackLivePrice as fallback. Both can be toggled with mandatory 3% GST.
           </p>
         </div>
         <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400">
@@ -1329,7 +1316,7 @@
   </div>
 
   <footer class="w-full border-t border-slate-800/80 mt-10 py-6 text-center text-xs text-slate-500">
-    <p>AuraBullion — Bengaluru Bullion & Multi Commodity Exchange (MCX) Monitor</p>
+    <p>AuraBullion — Indian Bullion (IBJA) & Global Gold/Silver Monitor</p>
     <p class="text-[11px] mt-1 text-slate-600">All prices denominated in Indian National Rupee (₹). Hallmarked BIS 916 & 999 Reference.</p>
   </footer>
 
@@ -1382,9 +1369,9 @@
     // Self-register inline manifest and Service Worker for true PWA support
     if (!document.querySelector('link[rel="manifest"]')) {
       const manifestData = {
-        name: "AuraBullion Bengaluru",
+        name: "AuraBullion India",
         short_name: "AuraBullion",
-        description: "Bengaluru Spot & MCX Gold/Silver Live Tracker",
+        description: "IBJA India Spot & Global Gold/Silver Live Tracker",
         start_url: "./",
         display: "standalone",
         background_color: "#07090e",
@@ -1443,11 +1430,11 @@
 
     /*
      * Benchmark Base Prices in INR (per 1 Gram, Ex-GST)
-     * Real-world Bangalore & MCX references:
-     * 24K Gold Bangalore Spot: ~₹15,458 / g (₹1,54,580 / 10g)
-     * MCX Gold Active Contract: ~₹15,380 / g (₹1,53,800 / 10g)
-     * Fine Silver Bangalore Spot: ~₹250 / g (₹2,50,000 / 1kg)
-     * MCX Silver Active Contract: ~₹248.80 / g (₹2,48,800 / 1kg)
+     * Offline baseline references (live feed replaces these at startup):
+     * 24K gold baseline: ~₹15,458 / g (₹1,54,580 / 10g)
+     * Global gold baseline: ~₹15,380 / g (₹1,53,800 / 10g)
+     * Fine silver baseline: ~₹250 / g (₹2,50,000 / 1kg)
+     * Global silver baseline: ~₹248.80 / g (₹2,48,800 / 1kg)
      */
     let state = {
       // Per Gram Base Values in INR (Ex-GST)
@@ -1455,10 +1442,6 @@
       goldMcxPerGram: 15380.00,
       silverSpotPerGram: 250.00,
       silverMcxPerGram: 248.80,
-
-      // Selected City & Association
-      selectedCity: 'Bengaluru',
-      association: 'Bangalore Bullion Assn',
 
       // Percentage Change
       goldChange: 0.81,
@@ -1553,10 +1536,10 @@
       // Comparison Boxes (Spot vs Futures)
       document.getElementById('goldRetailSpot').textContent = formatINR(goldSpotUnit);
       document.getElementById('goldRetailSub').textContent = state.includeGst ? 'Incl. 3% GST' : 'Ex-GST Base';
-      document.getElementById('goldRetailBenchmarkLabel').textContent = `Bengaluru Retail (${CT_LABELS[state.selectedGoldCt]})`;
+      document.getElementById('goldRetailBenchmarkLabel').textContent = `IBJA India (${CT_LABELS[state.selectedGoldCt]})`;
       document.getElementById('goldMcxPrice').textContent = formatINR(goldMcxUnit);
 
-      // Gold MCX Spread for 10g
+      // Gold benchmark spread for 10g
       const goldDiff10g = (state.goldSpotPerGram - state.goldMcxPerGram) * 10 * activeCtFactor * gstMultiplier;
       document.getElementById('goldMcxSpread').textContent = `Diff: ${goldDiff10g >= 0 ? '+' : ''}${formatINR(goldDiff10g)}`;
 
@@ -1565,7 +1548,7 @@
       document.getElementById('silverRetailSub').textContent = state.includeGst ? 'Incl. 3% GST' : 'Ex-GST Base';
       document.getElementById('silverMcxPrice').textContent = formatINR(silverMcxUnit);
 
-      // Silver MCX Spread for 1kg
+      // Silver benchmark spread for 1kg
       const silverDiff1kg = (state.silverSpotPerGram - state.silverMcxPerGram) * 1000 * gstMultiplier;
       document.getElementById('silverMcxSpread').textContent = `Diff: ${silverDiff1kg >= 0 ? '+' : ''}${formatINR(silverDiff1kg)}`;
 
@@ -1763,7 +1746,7 @@
           labels: data.labels,
           datasets: [
             {
-              label: `Bengaluru Spot Gold (${UNIT_LABELS[state.unit]})`,
+              label: `IBJA India Spot Gold (${UNIT_LABELS[state.unit]})`,
               data: data.goldSpot.map(val => Math.round(val * factor * gstMultiplier)),
               borderColor: '#facc15',
               backgroundColor: isDark ? 'rgba(250, 204, 21, 0.08)' : 'rgba(250, 204, 21, 0.16)',
@@ -1935,7 +1918,7 @@
       }
     }
 
-    // ===== Real market data: IBJA benchmark (spot) + MCX futures =====
+    // ===== Real market data: IBJA spot + GoldAPI/COMEX global benchmark =====
     const GRAMS_PER_TROY_OUNCE = 31.1034768;
 
     async function fetchJson(url, opts) {
@@ -2275,32 +2258,6 @@
       window.addEventListener('scroll', updateActiveNavOnScroll, { passive: true });
       updateActiveNavOnScroll();
 
-      // 1b. City Selector change listener
-      const citySelector = document.getElementById('citySelector');
-      if (citySelector) {
-        citySelector.addEventListener('change', (e) => {
-          state.selectedCity = e.target.value;
-          const assocs = {
-            'Bengaluru': 'Bangalore Bullion Assn',
-            'Mumbai': 'IBJA Mumbai Spot Market',
-            'Delhi': 'Delhi Bullion & Jewellers Assn',
-            'Chennai': 'Madras Jewellers & Bullion Assn',
-            'Hyderabad': 'Telangana Bullion Market',
-            'Ahmedabad': 'Gujarat Bullion Association',
-            'Kolkata': 'Bengal Bullion Merchants Assn',
-            'Pune': 'Pune Bullion Exchange',
-            'Jaipur': 'Jaipur Sarafa Association',
-            'Surat': 'Surat Bullion Association'
-          };
-          state.association = assocs[state.selectedCity] || 'Indian Bullion Market';
-          document.getElementById('bullionAssociationLabel').textContent = state.association;
-
-          // IBJA publishes national benchmark rates, not per-city spot rates.
-          // The selector only switches the local association label; prices stay national.
-          showToast(`Switched association to ${state.selectedCity} (national IBJA rates)`, '📍');
-        });
-      }
-
       // 2. GST Toggle Buttons
       const gstExclBtn = document.getElementById('gstExclBtn');
       const gstInclBtn = document.getElementById('gstInclBtn');
@@ -2450,7 +2407,7 @@
 
         localStorage.setItem('aura_blr_holdings', JSON.stringify(state.holdings));
         renderHoldings();
-        showToast(`Saved ${weight}g ${label} to Bangalore Vault`, '✅');
+        showToast(`Saved ${weight}g ${label} to Vault`, '✅');
       });
 
       // 7. Alert Handler
@@ -2491,7 +2448,7 @@
       // 8. Manual Sync Button
       const refreshBtn = document.getElementById('refreshDataBtn');
       refreshBtn.addEventListener('click', () => {
-        fetchPrices().then(() => showToast('Synced with IBJA & MCX', '🔄'))
+        fetchPrices().then(() => showToast('Synced with IBJA & global benchmark', '🔄'))
           .catch(() => showToast('Sync failed — showing cached prices', '⚠️'));
       });
 
@@ -2530,7 +2487,7 @@
       initChart('24H');
       updateDisplay();
 
-      // Live prices from IBJA (spot) and MCX (futures), refreshed every 60 seconds
+      // Live prices from IBJA (spot) and the global benchmark, refreshed every 60 seconds
       fetchPrices();
       setInterval(fetchPrices, 60000);
     });
