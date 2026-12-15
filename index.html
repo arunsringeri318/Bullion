@@ -187,15 +187,13 @@
       color: #b45309 !important;
     }
     html:not(.dark) #installAppBtn,
-    html:not(.dark) #setAlertBtn,
-    html:not(.dark) #addToHoldingsBtn {
+    html:not(.dark) #setAlertBtn {
       background-color: #f59e0b !important;
       color: #ffffff !important;
       box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25) !important;
     }
     html:not(.dark) #installAppBtn:hover,
-    html:not(.dark) #setAlertBtn:hover,
-    html:not(.dark) #addToHoldingsBtn:hover {
+    html:not(.dark) #setAlertBtn:hover {
       background-color: #d97706 !important;
     }
 
@@ -429,16 +427,13 @@
           <span class="text-slate-400 hidden sm:inline">Spot: IBJA (ibjarates.com). Global benchmark: GoldAPI, or COMEX via Yahoo / TrackLivePrice when unavailable.</span>
         </span>
       </div>
-      <span class="text-[11px] font-mono text-slate-400 bg-surfaceLight px-2 py-0.5 rounded border border-slate-700 shrink-0">
-        GST Rate: 3.00%
-      </span>
     </div>
 
     <!-- PRIMARY RATES: GOLD & SILVER (India IBJA Spot vs Global Benchmark) -->
-    <div id="section-rates" class="grid grid-cols-1 md:grid-cols-2 gap-5 scroll-mt-20">
+    <div id="section-rates" class="grid grid-cols-2 gap-3 sm:gap-5 scroll-mt-20">
       
       <!-- GOLD DUAL CARD -->
-      <div class="glass-card rounded-2xl p-5 sm:p-6 relative overflow-hidden transition-all duration-300 hover:border-amber-500/40 gold-glow space-y-4">
+      <div id="section-gold" class="glass-card rounded-2xl p-3 sm:p-6 relative overflow-hidden transition-all duration-300 hover:border-amber-500/40 gold-glow space-y-3 sm:space-y-4 scroll-mt-20">
         <div class="ambient-glow absolute -right-6 -bottom-6 w-36 h-36 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
         
         <!-- Header with wrap protection -->
@@ -449,7 +444,7 @@
               <span class="text-xs font-bold uppercase tracking-wider text-amber-500 dark:text-amber-400/90 truncate">Gold • India Spot (IBJA) &amp; Global</span>
             </div>
             <div class="flex items-baseline gap-2 flex-wrap">
-              <h2 id="goldSpotDisplay" class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white font-mono break-all sm:break-normal">₹--</h2>
+              <h2 id="goldSpotDisplay" class="text-lg sm:text-3xl lg:text-4xl font-black tracking-tight text-white font-mono break-all sm:break-normal">₹--</h2>
               <span id="goldUnitSub" class="text-xs font-medium text-slate-400 shrink-0">/ 10g</span>
               <span id="goldCtBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/30">24ct (99.9%)</span>
             </div>
@@ -544,7 +539,7 @@
       </div>
 
       <!-- SILVER DUAL CARD -->
-      <div class="glass-card rounded-2xl p-5 sm:p-6 relative overflow-hidden transition-all duration-300 hover:border-slate-400/40 silver-glow space-y-4">
+      <div id="section-silver" class="glass-card rounded-2xl p-3 sm:p-6 relative overflow-hidden transition-all duration-300 hover:border-slate-400/40 silver-glow space-y-3 sm:space-y-4 scroll-mt-20">
         <div class="ambient-glow absolute -right-6 -bottom-6 w-36 h-36 bg-slate-400/10 rounded-full blur-2xl pointer-events-none"></div>
         
         <!-- Header with wrap protection -->
@@ -555,7 +550,7 @@
               <span class="text-xs font-bold uppercase tracking-wider text-slate-300/90 truncate">Silver • India Spot (IBJA) &amp; Global</span>
             </div>
             <div class="flex items-baseline gap-2 flex-wrap">
-              <h2 id="silverSpotDisplay" class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white font-mono break-all sm:break-normal">₹--</h2>
+              <h2 id="silverSpotDisplay" class="text-lg sm:text-3xl lg:text-4xl font-black tracking-tight text-white font-mono break-all sm:break-normal">₹--</h2>
               <span id="silverUnitSub" class="text-xs font-medium text-slate-400 shrink-0">/ 10g</span>
             </div>
           </div>
@@ -995,116 +990,6 @@
       </div>
     </div>
 
-    <!-- Jeweller & Bullion Billing Calculator -->
-    <div id="section-calculator" class="grid grid-cols-1 lg:grid-cols-3 gap-5 scroll-mt-20">
-      
-      <!-- Calculator Form -->
-      <div class="lg:col-span-2 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base font-bold text-white flex items-center gap-2">
-            <span>🧾</span> India Jewellery & Bullion Bill Estimator
-          </h3>
-          <span class="text-xs text-slate-400 font-mono">3% GST Compliant</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <!-- Benchmark Source -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Price Reference</label>
-            <select id="calcBenchmark" class="w-full bg-surface border border-slate-700 text-sm text-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500/50 outline-none">
-              <option value="spot">IBJA India Spot</option>
-              <option value="mcx">Global Benchmark (GoldAPI)</option>
-            </select>
-          </div>
-
-          <!-- Asset Type -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Metal & Purity</label>
-            <select id="calcMetalPurity" class="w-full bg-surface border border-slate-700 text-sm text-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-amber-500/50 outline-none">
-              <option value="gold_24k">Gold 24ct (99.9% Bullion)</option>
-              <option value="gold_22k" selected>Gold 22ct (91.6% Jewellery)</option>
-              <option value="gold_20k">Gold 20ct (83.3% Traditional)</option>
-              <option value="gold_18k">Gold 18ct (75.0% Studded)</option>
-              <option value="silver_999">Silver 999 (Fine Bar)</option>
-              <option value="silver_925">Silver 925 (Sterling)</option>
-            </select>
-          </div>
-
-          <!-- Weight Input -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Weight (in Grams)</label>
-            <div class="relative">
-              <input type="number" id="calcWeight" value="10" min="0.1" step="any" class="w-full bg-surface border border-slate-700 text-sm text-slate-200 rounded-xl p-2.5 pl-3 pr-10 focus:ring-2 focus:ring-amber-500/50 outline-none font-mono" />
-              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold">g</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Making Charges Slider / Optional -->
-        <div class="bg-surface/50 p-3 rounded-xl border border-slate-800 space-y-2">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-300 font-medium">Making / Wastage Charges (for Jewellery):</span>
-            <span id="makingChargePctLabel" class="font-mono text-amber-400 font-bold">0% (Pure Bullion / Coin)</span>
-          </div>
-          <input type="range" id="makingChargeRange" min="0" max="25" step="1" value="0" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400" />
-        </div>
-
-        <!-- Itemized Breakdown Box -->
-        <div class="bg-surface/80 rounded-xl p-4 border border-slate-800/90 space-y-3">
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs border-b border-slate-800 pb-3">
-            <div>
-              <span class="text-slate-400 block text-[10px]">Net Metal Base:</span>
-              <span id="calcBaseMeltVal" class="font-mono font-bold text-white">₹0</span>
-            </div>
-            <div>
-              <span class="text-slate-400 block text-[10px]">Making Charges:</span>
-              <span id="calcMakingVal" class="font-mono font-bold text-slate-300">₹0</span>
-            </div>
-            <div>
-              <span class="text-slate-400 block text-[10px]">GST (3%):</span>
-              <span id="calcGstVal" class="font-mono font-bold text-amber-400">₹0</span>
-            </div>
-            <div>
-              <span class="text-slate-400 block text-[10px]">Final Invoice Value:</span>
-              <span id="calcFinalTotalVal" class="font-mono font-black text-emerald-400 text-sm">₹0</span>
-            </div>
-          </div>
-
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <div class="text-[11px] text-slate-400 font-mono" id="calcItemSummaryText">
-              10g 22K (916) Jewellery Rate
-            </div>
-            <button id="addToHoldingsBtn" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl transition shadow active:scale-95 flex items-center justify-center gap-1.5">
-              <span>+ Save to Vault</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Saved Holdings Vault -->
-      <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between mb-3">
-            <h4 class="text-sm font-bold text-white flex items-center gap-1.5">
-              <span>🏦</span> My Bullion Vault
-            </h4>
-            <span id="holdingsCount" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">0 Items</span>
-          </div>
-          <div id="holdingsList" class="space-y-2 max-h-56 overflow-y-auto pr-1">
-            <div class="text-xs text-slate-500 text-center py-8">No bullion saved yet. Use the calculator to add gold or silver holdings.</div>
-          </div>
-        </div>
-
-        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-          <div>
-            <span class="text-xs text-slate-400 font-medium block">Total Vault Value:</span>
-            <span id="vaultGstSub" class="text-[10px] text-slate-500">Ex-GST</span>
-          </div>
-          <span id="vaultTotalVal" class="text-lg font-black text-amber-300 font-mono">₹0</span>
-        </div>
-      </div>
-    </div>
-
     <!-- Price Alerts & Info Box -->
     <div id="section-alerts" class="grid grid-cols-1 md:grid-cols-2 gap-5 scroll-mt-20">
       <!-- Alerts Box -->
@@ -1169,7 +1054,7 @@
           </span>
           <span class="flex items-center gap-1">
             <svg class="w-3.5 h-3.5 text-sky-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-            3% GST Calculator
+            3% GST Toggle
           </span>
         </div>
       </div>
@@ -1318,11 +1203,16 @@
   <footer class="w-full border-t border-slate-800/80 mt-10 py-6 text-center text-xs text-slate-500">
     <p>AuraBullion — Indian Bullion (IBJA) & Global Gold/Silver Monitor</p>
     <p class="text-[11px] mt-1 text-slate-600">All prices denominated in Indian National Rupee (₹). Hallmarked BIS 916 & 999 Reference.</p>
+    <nav aria-label="Footer Navigation" class="flex items-center justify-center gap-4 mt-3 text-[11px] font-semibold">
+      <a href="#section-gold" class="text-amber-400 hover:text-amber-300 transition">Gold</a>
+      <span class="text-slate-700" aria-hidden="true">|</span>
+      <a href="#section-silver" class="text-slate-300 hover:text-white transition">Silver</a>
+    </nav>
   </footer>
 
   <!-- MOBILE BOTTOM NAVIGATION DOCK (Quick Action Bar) -->
   <nav aria-label="Mobile Navigation" class="mobile-nav-bar fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-lg border-t border-slate-800/90 shadow-2xl px-2 py-1.5">
-    <div class="max-w-md mx-auto grid grid-cols-5 gap-1 text-center">
+    <div class="max-w-md mx-auto grid grid-cols-4 gap-1 text-center">
       <!-- Nav Item: Rates -->
       <a href="#section-rates" class="nav-item group flex flex-col items-center justify-center py-1 px-1 rounded-xl text-amber-400 font-semibold transition active:scale-95" data-target="section-rates">
         <svg class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1345,14 +1235,6 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
         </svg>
         <span class="text-[10px] tracking-tight">Strategy</span>
-      </a>
-
-      <!-- Nav Item: Calculator -->
-      <a href="#section-calculator" class="nav-item group flex flex-col items-center justify-center py-1 px-1 rounded-xl text-slate-400 hover:text-amber-400 font-medium transition active:scale-95" data-target="section-calculator">
-        <svg class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-        </svg>
-        <span class="text-[10px] tracking-tight">Billing</span>
       </a>
 
       <!-- Nav Item: Alerts -->
@@ -1458,7 +1340,6 @@
       selectedGoldCt: 'all', // 'all', '24ct', '22ct', '20ct', '18ct'
       includeGst: false, // false = Ex-GST, true = Incl. 3% GST
       activeAlert: null,
-      holdings: JSON.parse(localStorage.getItem('aura_blr_holdings') || '[]')
     };
 
     const CT_PURITY_FACTORS = {
@@ -1631,10 +1512,6 @@
       // Update Swap Arbitrage Output
       updateSwapCalculator();
 
-      // Update Calculator & Holdings
-      updateCalculator();
-      renderHoldings();
-
       // Check Alerts
       checkPriceAlerts();
     }
@@ -1802,100 +1679,6 @@
         }
       });
     }
-
-    function updateCalculator() {
-      const benchmark = document.getElementById('calcBenchmark').value;
-      const metalPurity = document.getElementById('calcMetalPurity').value;
-      const weight = parseFloat(document.getElementById('calcWeight').value) || 0;
-      const makingPct = parseFloat(document.getElementById('makingChargeRange').value) || 0;
-
-      // Base price determination
-      let baseGramPrice = 0;
-      if (metalPurity === 'gold_24k') {
-        baseGramPrice = (benchmark === 'spot' ? state.goldSpotPerGram : state.goldMcxPerGram) * 1.0;
-      } else if (metalPurity === 'gold_22k') {
-        baseGramPrice = (benchmark === 'spot' ? state.goldSpotPerGram : state.goldMcxPerGram) * (22 / 24);
-      } else if (metalPurity === 'gold_20k') {
-        baseGramPrice = (benchmark === 'spot' ? state.goldSpotPerGram : state.goldMcxPerGram) * (20 / 24);
-      } else if (metalPurity === 'gold_18k') {
-        baseGramPrice = (benchmark === 'spot' ? state.goldSpotPerGram : state.goldMcxPerGram) * (18 / 24);
-      } else if (metalPurity === 'silver_999') {
-        baseGramPrice = (benchmark === 'spot' ? state.silverSpotPerGram : state.silverMcxPerGram) * 1.0;
-      } else if (metalPurity === 'silver_925') {
-        baseGramPrice = (benchmark === 'spot' ? state.silverSpotPerGram : state.silverMcxPerGram) * 0.925;
-      }
-
-      const rawMeltVal = weight * baseGramPrice;
-      const makingCharges = rawMeltVal * (makingPct / 100);
-      const subtotal = rawMeltVal + makingCharges;
-      const gstVal = subtotal * 0.03; // 3% GST
-      const finalInvoice = subtotal + gstVal;
-
-      document.getElementById('calcBaseMeltVal').textContent = formatINR(rawMeltVal);
-      document.getElementById('calcMakingVal').textContent = formatINR(makingCharges);
-      document.getElementById('calcGstVal').textContent = formatINR(gstVal);
-      document.getElementById('calcFinalTotalVal').textContent = formatINR(finalInvoice);
-
-      const purityLabels = {
-        'gold_24k': '24ct (99.9%)',
-        'gold_22k': '22ct (91.6%)',
-        'gold_20k': '20ct (83.3%)',
-        'gold_18k': '18ct (75.0%)',
-        'silver_999': 'Silver 999 (Fine)',
-        'silver_925': 'Silver 925 (Sterling)'
-      };
-
-      document.getElementById('calcItemSummaryText').textContent = 
-        `${weight}g ${purityLabels[metalPurity] || metalPurity} • ${makingPct}% Making • 3% GST Included`;
-    }
-
-    function renderHoldings() {
-      const container = document.getElementById('holdingsList');
-      const countBadge = document.getElementById('holdingsCount');
-      const gstMultiplier = state.includeGst ? 1.03 : 1.0;
-
-      countBadge.textContent = `${state.holdings.length} Item${state.holdings.length === 1 ? '' : 's'}`;
-      document.getElementById('vaultGstSub').textContent = state.includeGst ? 'Incl. 3% GST' : 'Ex-GST Base';
-
-      if (state.holdings.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-500 text-center py-8">No bullion saved yet. Use the calculator to add gold or silver holdings.</div>`;
-        document.getElementById('vaultTotalVal').textContent = formatINR(0);
-        return;
-      }
-
-      let totalVaultVal = 0;
-      container.innerHTML = '';
-
-      state.holdings.forEach((item, index) => {
-        let baseGram = item.type.startsWith('gold') ? state.goldSpotPerGram : state.silverSpotPerGram;
-        let purityMul = item.purityFactor || 1.0;
-        let itemVal = item.weight * baseGram * purityMul * (1 + (item.makingPct || 0)/100) * gstMultiplier;
-        totalVaultVal += itemVal;
-
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between bg-surface/70 border border-slate-800 p-2.5 rounded-xl text-xs';
-        row.innerHTML = `
-          <div>
-            <span class="font-bold ${item.type.startsWith('gold') ? 'text-amber-400' : 'text-slate-200'}">${item.label}</span>
-            <span class="text-slate-400 text-[11px] block font-mono">${item.weight}g ${item.makingPct ? `(+${item.makingPct}% making)` : ''}</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="font-mono font-bold text-white">${formatINR(itemVal)}</span>
-            <button onclick="removeHolding(${index})" class="text-slate-500 hover:text-rose-400 p-1 transition" title="Delete">✕</button>
-          </div>
-        `;
-        container.appendChild(row);
-      });
-
-      document.getElementById('vaultTotalVal').textContent = formatINR(totalVaultVal);
-    }
-
-    window.removeHolding = function(index) {
-      state.holdings.splice(index, 1);
-      localStorage.setItem('aura_blr_holdings', JSON.stringify(state.holdings));
-      renderHoldings();
-      showToast('Item removed from vault', '🗑️');
-    };
 
     function checkPriceAlerts() {
       if (!state.activeAlert) return;
@@ -2161,7 +1944,6 @@
         savePriceCache();
         updateDisplay();
         updateSwapCalculator();
-        renderHoldings();
         if (bullion) historyData = buildHistoryData(bullion, mcx);
         const chartCanvas = document.getElementById('metalHistoryChart');
         if (chartCanvas) initChart(activeChartPeriod || '24H');
@@ -2230,7 +2012,6 @@
         document.getElementById('section-rates'),
         document.getElementById('section-gsr'),
         document.getElementById('section-strategy'),
-        document.getElementById('section-calculator'),
         document.getElementById('section-alerts')
       ].filter(Boolean);
 
@@ -2277,7 +2058,7 @@
         state.includeGst = true;
         gstInclBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-500 text-slate-950 font-bold transition shadow';
         gstExclBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition';
-        gstModeLabel.textContent = 'With 3% GST (Invoice Billing)';
+        gstModeLabel.textContent = 'With 3% GST';
         updateDisplay();
         initChart('24H');
         showToast('Applied 3% GST to all prices', '🧾');
@@ -2369,48 +2150,7 @@
         });
       });
 
-      // 5. Calculator Input Listeners
-      ['calcBenchmark', 'calcMetalPurity', 'calcWeight', 'makingChargeRange'].forEach(id => {
-        document.getElementById(id).addEventListener('input', (e) => {
-          if (id === 'makingChargeRange') {
-            const val = e.target.value;
-            document.getElementById('makingChargePctLabel').textContent = 
-              val === '0' ? '0% (Pure Bullion / Coin)' : `${val}% Making / Wastage`;
-          }
-          updateCalculator();
-        });
-      });
-
-      // 6. Save to Vault Button
-      document.getElementById('addToHoldingsBtn').addEventListener('click', () => {
-        const metalPurity = document.getElementById('calcMetalPurity').value;
-        const weight = parseFloat(document.getElementById('calcWeight').value) || 0;
-        const makingPct = parseFloat(document.getElementById('makingChargeRange').value) || 0;
-        if (weight <= 0) return;
-
-        let purityFactor = 1.0;
-        let label = 'Gold 24ct (99.9%)';
-        if (metalPurity === 'gold_22k') { purityFactor = 22/24; label = 'Gold 22ct (91.6%)'; }
-        else if (metalPurity === 'gold_20k') { purityFactor = 20/24; label = 'Gold 20ct (83.3%)'; }
-        else if (metalPurity === 'gold_18k') { purityFactor = 18/24; label = 'Gold 18ct (75.0%)'; }
-        else if (metalPurity === 'silver_999') { purityFactor = 1.0; label = 'Silver 999 (Fine)'; }
-        else if (metalPurity === 'silver_925') { purityFactor = 0.925; label = 'Silver 925 (Sterling)'; }
-
-        state.holdings.push({
-          type: metalPurity,
-          label,
-          weight,
-          purityFactor,
-          makingPct,
-          timestamp: Date.now()
-        });
-
-        localStorage.setItem('aura_blr_holdings', JSON.stringify(state.holdings));
-        renderHoldings();
-        showToast(`Saved ${weight}g ${label} to Vault`, '✅');
-      });
-
-      // 7. Alert Handler
+      // 5. Alert Handler
       document.getElementById('setAlertBtn').addEventListener('click', () => {
         const type = document.getElementById('alertTargetType').value;
         const target = parseFloat(document.getElementById('alertTargetPrice').value);
